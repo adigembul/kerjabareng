@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kerja Bareng - Manajemen Tim & Proyek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script type="text/javascript" src="https://ff.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=2wRJKwkkaGCtnkUP2jdxx36F60VS8Q4dhs9CRpDT_Au0J4z9QSxQWkiuQRXI3IvvyN7hl01f6JNL_7fT2AV_pDznHj6P60ysmeBGB34ccdlPHxWYtjk8nhYr_K5xpc8UkKGlRwzPfQ7BDhqWpW72-XbqXm63wdROgijh7uVoY_s5jf6vhP9d76f3NFZBty1sEt5wVCzWegrH903XGCoSxaoUvNIFv7uKSrar7Wu2F_0dktZk3p1RnJ2ApHRIuKMV_KFqrdNigHRzNcPyn_mJiFCAkA-KkcOIOoOJw5zpkTo1-Uz7FyTmQ1o5zJSeb_mq6-MnLC-dLQebwh6QQ4lnKkuT4SdRs-5tzMQrbcYiXf3EDK2T8Utg4oWJrya6dPWB5UIwdoA7NUje3Vz3y0Zy36kVKsFSf6sQatDvZ3oFPRA0PF7hR0lM1RleQcX_5rXDMblz6UpV4KG1ONgUEl3c6of2YugYr1XdUF1hWlJD-ZvvgfP5qn9kHBOwhP1LLI88h2QzJttXDOg51nRop1kIv4Niz1kPE8DzkL3L9I9Y3TYsn5Nw8uUDr4EwQICDYXqWMvjJ4LXg1WbSTR2vr1bynNqSw3umEmvnavD6A39_ESFILzqOPJ7_2u1NE_thE0dgggGe5yMM3ksgQUn32F-Mxg7O5nMEOUfTdqk2jhyScIc" charset="UTF-8"></script><script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+            colors: {
+                primary: { 50:'#eef2ff',100:'#e0e7ff',200:'#c7d2fe',300:'#a5b4fc',400:'#818cf8',500:'#6366f1',600:'#4f46e5',700:'#4338ca',800:'#3730a3',900:'#312e81' },
+                success: { 50:'#ecfdf5',500:'#10b981',600:'#059669' },
+                warning: { 50:'#fffbeb',500:'#f59e0b' },
+                danger: { 50:'#fef2f2',500:'#ef4444',600:'#dc2626' }
+            }
+        }
+    }
+}
+</script>
+<style>
+*{font-family:'Poppins',sans-serif}
+body{background:#f1f5f9;color:#334155}
+.glass{background:rgba(255,255,255,0.85);backdrop-filter:blur(12px)}
+.sidebar-item{transition:all .2s;border-right:3px solid transparent}
+.sidebar-item:hover,.sidebar-item.active{background:linear-gradient(90deg,rgba(99,102,241,0.1) 0%,rgba(99,102,241,0.05) 100%);border-right-color:#6366f1;color:#4f46e5}
+.card-hover{transition:all .3s cubic-bezier(0.4,0,0.2,1)}
+.card-hover:hover{transform:translateY(-4px);box-shadow:0 20px 40px -10px rgba(0,0,0,0.12)}
+.gradient-hero{background:linear-gradient(135deg,#4f46e5 0%,#3730a3 50%,#312e81 100%)}
+.animate-fade-in{animation:fadeIn .4s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.custom-scroll::-webkit-scrollbar{width:6px}
+.custom-scroll::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+.map-container{height:100%;min-height:500px;border-radius:1rem;z-index:1}
+.status-badge{padding:.25rem .75rem;border-radius:9999px;font-size:.75rem;font-weight:600}
+.gantt-bar{height:32px;border-radius:8px;position:relative;overflow:hidden}
+.gantt-progress{height:100%;border-radius:8px;transition:width .6s ease}
+.chat-bubble{max-width:70%;padding:.75rem 1rem;border-radius:1rem;position:relative;animation:popIn .3s ease}
+@keyframes popIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+.calendar-day{min-height:100px;transition:all .2s}
+.calendar-day:hover{background:#f8fafc}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.5);backdrop-filter:blur(4px);z-index:50;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.active{opacity:1;pointer-events:auto}
+.modal-content{background:white;border-radius:1rem;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);transform:scale(0.95);transition:transform .3s;max-height:90vh;overflow-y:auto;width:100%;max-width:600px}
+.modal-overlay.active .modal-content{transform:scale(1)}
+.toast{position:fixed;top:20px;right:20px;padding:1rem 1.5rem;border-radius:.75rem;color:white;font-weight:500;z-index:100;transform:translateX(120%);transition:transform .4s cubic-bezier(0.175,0.885,0.32,1.275);box-shadow:0 10px 30px -5px rgba(0,0,0,0.2)}
+.toast.show{transform:translateX(0)}
+input,select,textarea{font-family:'Poppins',sans-serif;outline:none}
+input:focus,select:focus,textarea:focus{ring:2px;ring-color:rgba(99,102,241,0.2);border-color:#6366f1}
+</style>
+</head>
+<body class="antialiased">
+
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<!-- LOGIN PAGE -->
+<div id="login-page" class="fixed inset-0 z-50 flex">
+    <div class="hidden lg:flex flex-1 gradient-hero items-center justify-center relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3 blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-indigo-400/20 rounded-full translate-y-1/2 -translate-x-1/4 blur-2xl"></div>
+        <div class="relative z-10 text-white text-center max-w-md px-8">
+            <div class="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-6 shadow-xl">
+                <i class="fa-solid fa-layer-group text-4xl"></i>
+            </div>
+            <h1 class="text-4xl font-bold mb-4">Kerja Bareng</h1>
+            <p class="text-indigo-100 text-lg leading-relaxed">Platform manajemen tim dan proyek terbaik untuk kolaborasi lintas divisi.</p>
+            <div class="mt-8 flex gap-4 justify-center">
+                <div class="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg border border-white/20 text-sm"><i class="fa-solid fa-users mr-2"></i>Tim Management</div>
+                <div class="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg border border-white/20 text-sm"><i class="fa-solid fa-chart-line mr-2"></i>Monitoring</div>
+            </div>
+        </div>
+    </div>
+    <div class="flex-1 bg-white flex items-center justify-center p-8">
+        <div class="w-full max-w-sm">
+            <div class="lg:hidden text-center mb-8">
+                <div class="w-16 h-16 rounded-xl gradient-hero flex items-center justify-center mx-auto mb-4 text-white">
+                    <i class="fa-solid fa-layer-group text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800">Kerja Bareng</h1>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">Selamat Datang</h2>
+            <p class="text-sm text-slate-400 mb-8">Masuk untuk melanjutkan ke workspace tim Anda.</p>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1.5">Email / Username</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="login-email" value="aprilghostreal" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="Masukkan email atau username" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1.5">Password</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" id="login-password" value="password123" class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="Masukkan password" required>
+                            <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i class="fa-solid fa-eye" id="eye-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-slate-500">Ingat saya</span>
+                        </label>
+                        <a href="#" class="text-indigo-600 font-medium hover:underline">Lupa password?</a>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">
+                        <i class="fa-solid fa-right-to-bracket mr-2"></i>Masuk
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-sm text-slate-400">Belum punya akun? <a href="#" onclick="showRegister()" class="text-indigo-600 font-semibold hover:underline">Daftar sekarang</a></p>
+            </div>
+
+            <div class="mt-8">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+                    <div class="relative flex justify-center text-sm"><span class="px-2 bg-white text-slate-400">atau masuk dengan</span></div>
+                </div>
+                <div class="mt-4 grid grid-cols-2 gap-3">
+                    <button onclick="googleLogin()" class="flex items-center justify-center gap-2 px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5 h-5"> Google
+                    </button>
+                    <button class="flex items-center justify-center gap-2 px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <i class="fa-brands fa-microsoft text-blue-500"></i> Microsoft
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- REGISTER PAGE -->
+<div id="register-page" class="fixed inset-0 z-50 flex hidden">
+    <div class="hidden lg:flex flex-1 gradient-hero items-center justify-center relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3 blur-3xl"></div>
+        <div class="relative z-10 text-white text-center max-w-md px-8">
+            <h1 class="text-4xl font-bold mb-4">Bergabung Sekarang</h1>
+            <p class="text-indigo-100 text-lg">Buat tim Anda dan mulai kolaborasi dalam hitungan menit.</p>
+        </div>
+    </div>
+    <div class="flex-1 bg-white flex items-center justify-center p-8">
+        <div class="w-full max-w-sm">
+            <div class="lg:hidden text-center mb-8">
+                <div class="w-16 h-16 rounded-xl gradient-hero flex items-center justify-center mx-auto mb-4 text-white">
+                    <i class="fa-solid fa-layer-group text-2xl"></i>
+                </div>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">Daftar Akun</h2>
+            <p class="text-sm text-slate-400 mb-8">Isi data diri Anda untuk membuat akun baru.</p>
+            <form id="register-form" onsubmit="handleRegister(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1.5">Nama Lengkap</label>
+                        <input type="text" id="reg-name" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="Nama lengkap Anda" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1.5">Username</label>
+                        <input type="text" id="reg-username" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="Username unik" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1.5">Email</label>
+                        <input type="email" id="reg-email" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="email@domain.com" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1.5">Password</label>
+                        <input type="password" id="reg-password" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="Minimal 8 karakter" required>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">
+                        <i class="fa-solid fa-user-plus mr-2"></i>Daftar
+                    </button>
+                </div>
+            </form>
+            <div class="mt-6 text-center">
+                <p class="text-sm text-slate-400">Sudah punya akun? <a href="#" onclick="showLogin()" class="text-indigo-600 font-semibold hover:underline">Masuk</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP (hidden initially) -->
+<div id="main-app" class="hidden flex h-screen overflow-hidden">
+
+
+    <!-- Sidebar -->
+    <aside class="w-72 bg-white border-r border-slate-200 flex flex-col h-full shadow-xl z-20">
+        <div class="p-6 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl gradient-hero flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                <i class="fa-solid fa-layer-group text-lg"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg text-slate-800 leading-tight">Kerja Bareng</h1>
+                <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">Team Workspace</p>
+            </div>
+        </div>
+
+        <div class="px-4 mb-4">
+            <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-3 border border-indigo-100">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
+                    <span class="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Tim Aktif</span>
+                </div>
+                <div class="font-bold text-indigo-900 text-sm" id="sidebar-team-id">Belum ada tim</div>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scroll px-3 space-y-6">
+            <div>
+                <div class="px-3 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Utama</div>
+                <nav class="space-y-1">
+                    <a href="#" onclick="navigate('beranda')" id="nav-beranda" class="sidebar-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-house w-5 text-center"></i> Beranda
+                    </a>
+                    <a href="#" onclick="navigate('tugas')" id="nav-tugas" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-clipboard-check w-5 text-center"></i> Tugas
+                    </a>
+                    <a href="#" onclick="navigate('laporan')" id="nav-laporan" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-file-lines w-5 text-center"></i> Laporan
+                    </a>
+                    <a href="#" onclick="navigate('chat')" id="nav-chat" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-comments w-5 text-center"></i> Chat Tim
+                        <span id="chat-badge" class="ml-auto bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md hidden">0</span>
+                    </a>
+                </nav>
+            </div>
+            <div>
+                <div class="px-3 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Manajemen</div>
+                <nav class="space-y-1">
+                    <a href="#" onclick="navigate('tim')" id="nav-tim" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-users w-5 text-center"></i> Tim
+                    </a>
+                    <a href="#" onclick="navigate('monitor')" id="nav-monitor" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-chart-line w-5 text-center"></i> Monitor
+                    </a>
+                    <a href="#" onclick="navigate('kurva')" id="nav-kurva" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-bezier-curve w-5 text-center"></i> Kurva S
+                    </a>
+                    <a href="#" onclick="navigate('kalender')" id="nav-kalender" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-calendar-days w-5 text-center"></i> Kalender
+                    </a>
+                    <a href="#" onclick="navigate('peta')" id="nav-peta" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-map-location-dot w-5 text-center"></i> Peta Tugas
+                    </a>
+                    <a href="#" onclick="navigate('log')" id="nav-log" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i> Log Aktivitas
+                    </a>
+                    <a href="#" onclick="navigate('pengaturan')" id="nav-pengaturan" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-gear w-5 text-center"></i> Pengaturan
+                    </a>
+                    <a href="#" onclick="navigate('panduan')" id="nav-panduan" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600">
+                        <i class="fa-solid fa-circle-question w-5 text-center"></i> Panduan
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-100">
+            <div class="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition" onclick="navigate('profil')">
+                <img id="user-avatar" src="https://ui-avatars.com/api/?name=User&background=4f46e5&color=fff" class="w-10 h-10 rounded-full border-2 border-white shadow-md">
+                <div class="flex-1 min-w-0">
+                    <div class="text-sm font-semibold text-slate-700 truncate" id="sidebar-username">User</div>
+                    <div class="text-xs text-slate-400" id="sidebar-role">Member</div>
+                </div>
+                <button onclick="logout(event)" class="text-slate-400 hover:text-rose-500 transition p-1"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <!-- Topbar -->
+        <header class="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-10">
+            <div class="flex items-center gap-2 text-sm text-slate-500">
+                <span class="font-medium text-slate-800" id="page-title">Beranda</span>
+                <span class="text-slate-300">/</span>
+                <span class="text-slate-400">Kerja Bareng</span>
+                <span class="ml-3 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold border border-indigo-200">EARLY ACCESS BETA</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span id="current-date">25 Mei 2026</span>
+                    <span class="text-slate-300">|</span>
+                    <span id="current-time">08:26 WIB</span>
+                </div>
+                <button class="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 transition relative" onclick="showNotifications()">
+                    <i class="fa-regular fa-bell"></i>
+                    <span id="notif-badge" class="absolute top-1.5 right-2 w-2 h-2 bg-rose-500 rounded-full border border-white hidden"></span>
+                </button>
+                <button class="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 transition" onclick="navigate('panduan')">
+                    <i class="fa-regular fa-circle-question"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div id="content-area" class="flex-1 overflow-y-auto custom-scroll p-8">
+            <!-- Views injected here -->
+        </div>
+    </main>
+</div>
+
+
+<!-- MODAL: Buat Tim -->
+<div id="modal-buat-tim" class="modal-overlay" onclick="closeModal(event, 'modal-buat-tim')">
+    <div class="modal-content p-6" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-people-group text-indigo-600 mr-2"></i>Buat Tim Baru</h3>
+            <button onclick="closeModalDirect('modal-buat-tim')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="handleBuatTim(event)">
+            <div class="space-y-4">
+                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fa-solid fa-circle-info text-indigo-600"></i>
+                        <span class="text-sm font-semibold text-indigo-800">Informasi Penting</span>
+                    </div>
+                    <p class="text-xs text-indigo-600">ID Tim akan dibuat otomatis dan bersifat permanen. Satu akun hanya bisa bergabung ke satu tim.</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Nama Tim</label>
+                    <input type="text" id="tim-nama" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="Contoh: Tim Proyek Jatigede" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Deskripsi (Opsional)</label>
+                    <textarea id="tim-deskripsi" rows="3" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition resize-none" placeholder="Deskripsi singkat tentang tim..."></textarea>
+                </div>
+                <div id="tim-id-preview" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">ID Tim Anda</div>
+                    <div class="text-2xl font-bold text-indigo-700 font-mono" id="generated-tim-id">-</div>
+                    <button type="button" onclick="copyTimId()" class="mt-2 text-xs text-indigo-600 font-semibold hover:underline"><i class="fa-regular fa-copy mr-1"></i>Salin ID</button>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="closeModalDirect('modal-buat-tim')" class="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-sm font-semibold hover:bg-slate-50 transition">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-md shadow-indigo-200">Buat Tim</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: Gabung Tim -->
+<div id="modal-gabung-tim" class="modal-overlay" onclick="closeModal(event, 'modal-gabung-tim')">
+    <div class="modal-content p-6" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-user-plus text-emerald-600 mr-2"></i>Gabung ke Tim</h3>
+            <button onclick="closeModalDirect('modal-gabung-tim')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="handleGabungTim(event)">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">ID Tim</label>
+                    <input type="text" id="gabung-tim-id" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition font-mono uppercase" placeholder="Contoh: TM-A1B2C3" required>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+                        <p class="text-xs text-amber-700">Anda hanya bisa bergabung ke satu tim. Setelah bergabung, Anda tidak bisa pindah ke tim lain tanpa izin admin.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="closeModalDirect('modal-gabung-tim')" class="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-sm font-semibold hover:bg-slate-50 transition">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 transition shadow-md shadow-emerald-200">Gabung</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: Edit Profil -->
+<div id="modal-edit-profil" class="modal-overlay" onclick="closeModal(event, 'modal-edit-profil')">
+    <div class="modal-content p-6" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-user-pen text-indigo-600 mr-2"></i>Edit Profil</h3>
+            <button onclick="closeModalDirect('modal-edit-profil')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="handleEditProfil(event)">
+            <div class="flex items-center gap-4 mb-6">
+                <img id="edit-avatar-preview" src="" class="w-16 h-16 rounded-full border-2 border-white shadow-md">
+                <div>
+                    <button type="button" onclick="randomizeAvatar()" class="px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-semibold hover:bg-indigo-100 transition"><i class="fa-solid fa-shuffle mr-1"></i>Acak Avatar</button>
+                    <p class="text-[10px] text-slate-400 mt-1">Avatar dihasilkan otomatis dari nama</p>
+                </div>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Nama Lengkap</label>
+                    <input type="text" id="edit-nama" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Username</label>
+                    <input type="text" id="edit-username" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Email</label>
+                    <input type="email" id="edit-email" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Bio / Keterangan</label>
+                    <textarea id="edit-bio" rows="2" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition resize-none" placeholder="Ceritakan tentang diri Anda..."></textarea>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="closeModalDirect('modal-edit-profil')" class="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-sm font-semibold hover:bg-slate-50 transition">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-md shadow-indigo-200">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: Tambah Tugas -->
+<div id="modal-tambah-tugas" class="modal-overlay" onclick="closeModal(event, 'modal-tambah-tugas')">
+    <div class="modal-content p-6" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-plus text-indigo-600 mr-2"></i>Tugas Baru</h3>
+            <button onclick="closeModalDirect('modal-tambah-tugas')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="handleTambahTugas(event)">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Judul Tugas</label>
+                    <input type="text" id="tugas-judul" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="Nama tugas..." required>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1.5">Divisi</label>
+                        <select id="tugas-divisi" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition">
+                            <option value="Pengawas">Pengawas</option>
+                            <option value="Elektrikal">Elektrikal</option>
+                            <option value="Instrumen">Instrumen</option>
+                            <option value="Mekanikal">Mekanikal</option>
+                            <option value="Teknik">Teknik</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1.5">Status</label>
+                        <select id="tugas-status" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition">
+                            <option value="To Do">To Do</option>
+                            <option value="Proses">Proses</option>
+                            <option value="Review">Review</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1.5">Tenggat Waktu</label>
+                        <input type="date" id="tugas-deadline" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1.5">Jumlah Sub-tugas</label>
+                        <input type="number" id="tugas-subtasks" value="5" min="1" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Lokasi (Koordinat)</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="text" id="tugas-lat" class="px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="Latitude" value="-6.85585">
+                        <input type="text" id="tugas-lng" class="px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="Longitude" value="108.09541">
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="closeModalDirect('modal-tambah-tugas')" class="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-sm font-semibold hover:bg-slate-50 transition">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-md shadow-indigo-200">Simpan Tugas</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: Tambah Divisi -->
+<div id="modal-tambah-divisi" class="modal-overlay" onclick="closeModal(event, 'modal-tambah-divisi')">
+    <div class="modal-content p-6" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-building text-indigo-600 mr-2"></i>Tambah Divisi</h3>
+            <button onclick="closeModalDirect('modal-tambah-divisi')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="handleTambahDivisi(event)">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Kode Divisi (2 huruf)</label>
+                    <input type="text" id="divisi-kode" maxlength="2" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition font-mono uppercase" placeholder="Contoh: IT" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Nama Divisi</label>
+                    <input type="text" id="divisi-nama" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="Contoh: IT, Sipil, Lapangan..." required>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="closeModalDirect('modal-tambah-divisi')" class="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-sm font-semibold hover:bg-slate-50 transition">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-md shadow-indigo-200">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: Tambah Jabatan -->
+<div id="modal-tambah-jabatan" class="modal-overlay" onclick="closeModal(event, 'modal-tambah-jabatan')">
+    <div class="modal-content p-6" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-id-badge text-emerald-600 mr-2"></i>Tambah Jabatan</h3>
+            <button onclick="closeModalDirect('modal-tambah-jabatan')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="handleTambahJabatan(event)">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Kode Jabatan (2 huruf)</label>
+                    <input type="text" id="jabatan-kode" maxlength="2" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition font-mono uppercase" placeholder="Contoh: PM" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Nama Jabatan</label>
+                    <input type="text" id="jabatan-nama" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition" placeholder="Contoh: Project Manager..." required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Divisi Terkait</label>
+                    <select id="jabatan-divisi" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition"></select>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="closeModalDirect('modal-tambah-jabatan')" class="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-sm font-semibold hover:bg-slate-50 transition">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 transition shadow-md shadow-emerald-200">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: Edit Anggota -->
+<div id="modal-edit-anggota" class="modal-overlay" onclick="closeModal(event, 'modal-edit-anggota')">
+    <div class="modal-content p-6" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-user-gear text-indigo-600 mr-2"></i>Edit Anggota</h3>
+            <button onclick="closeModalDirect('modal-edit-anggota')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="handleEditAnggota(event)">
+            <input type="hidden" id="edit-anggota-id">
+            <div class="flex items-center gap-4 mb-6">
+                <img id="edit-anggota-avatar" src="" class="w-16 h-16 rounded-full border-2 border-white shadow-md">
+                <div>
+                    <div class="font-bold text-slate-800" id="edit-anggota-nama">-</div>
+                    <div class="text-xs text-slate-400" id="edit-anggota-username">-</div>
+                </div>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Jabatan</label>
+                    <select id="edit-anggota-jabatan" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition"></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1.5">Divisi</label>
+                    <select id="edit-anggota-divisi" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white transition"></select>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-100">
+                    <input type="checkbox" id="edit-anggota-admin" class="w-4 h-4 text-indigo-600 rounded border-slate-300">
+                    <label for="edit-anggota-admin" class="text-sm text-slate-700">Jadikan Administrator</label>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="handleLepasAnggota()" class="px-4 py-2.5 border border-rose-200 text-rose-600 rounded-xl text-sm font-semibold hover:bg-rose-50 transition"><i class="fa-solid fa-user-minus mr-1"></i>Lepas</button>
+                <button type="button" onclick="closeModalDirect('modal-edit-anggota')" class="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-sm font-semibold hover:bg-slate-50 transition">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-md shadow-indigo-200">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: Notifikasi -->
+<div id="modal-notifikasi" class="modal-overlay" onclick="closeModal(event, 'modal-notifikasi')">
+    <div class="modal-content p-0 overflow-hidden" style="max-width:400px" onclick="event.stopPropagation()">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+            <h3 class="font-bold text-slate-800"><i class="fa-regular fa-bell text-indigo-600 mr-2"></i>Notifikasi</h3>
+            <button onclick="closeModalDirect('modal-notifikasi')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="notifikasi-list" class="max-h-80 overflow-y-auto custom-scroll">
+            <div class="p-8 text-center text-slate-400">
+                <i class="fa-regular fa-bell-slash text-3xl mb-2"></i>
+                <p class="text-sm">Belum ada notifikasi baru</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+// ==================== STATE MANAGEMENT ====================
+const AppState = {
+    currentUser: null,
+    isLoggedIn: false,
+    currentView: 'beranda',
+    team: null,
+    users: [],
+    tasks: [],
+    logs: [],
+    divisions: [],
+    positions: [],
+    chatMessages: [],
+    notifications: [],
+    mapInstance: null,
+    chartInstance: null
+};
+
+// ==================== INITIAL DATA ====================
+function initData() {
+    AppState.users = [
+        { id: 1, name: 'Ekayana Suparli', username: 'aprilghostreal', email: 'ekayana@kerjabareng.id', password: 'password123', role: 'Project Manager', division: 'Pengawas', admin: true, bio: 'Admin utama tim', avatar: 'https://ui-avatars.com/api/?name=Ekayana+Suparli&background=4f46e5&color=fff' },
+        { id: 2, name: 'fadlan azis', username: 'fadlan', email: 'fadlan@kerjabareng.id', password: 'password123', role: 'Direktur', division: 'Pengawas', admin: true, bio: '', avatar: 'https://ui-avatars.com/api/?name=fadlan+azis&background=059669&color=fff' },
+        { id: 3, name: 'bira nuralam', username: 'biranuralam', email: 'bira@kerjabareng.id', password: 'password123', role: 'Supervisor', division: 'Pengawas', admin: false, bio: '', avatar: 'https://ui-avatars.com/api/?name=bira+nuralam&background=f59e0b&color=fff' },
+        { id: 4, name: 'Dodi', username: 'dodipermana46', email: 'dodi@kerjabareng.id', password: 'password123', role: 'Supervisor', division: 'Pengawas', admin: false, bio: '', avatar: 'https://ui-avatars.com/api/?name=Dodi&background=6366f1&color=fff' },
+        { id: 5, name: 'Rabbani Wibiksana', username: 'rabbaniwibiksana', email: 'rabbani@kerjabareng.id', password: 'password123', role: 'Supervisor', division: 'Pengawas', admin: false, bio: '', avatar: 'https://ui-avatars.com/api/?name=Rabbani+Wibiksana&background=ec4899&color=fff' },
+        { id: 6, name: 'harri ns', username: 'hripotter', email: 'harri@kerjabareng.id', password: 'password123', role: 'Owner', division: 'PJT II', admin: false, bio: '', avatar: 'https://ui-avatars.com/api/?name=harri+ns&background=8b5cf6&color=fff' }
+    ];
+
+    AppState.team = {
+        id: 'TM-BE512E',
+        name: 'Tim Proyek Irigasi',
+        description: 'Tim utama pengelolaan proyek irigasi dan instrumentasi',
+        createdBy: 1,
+        createdAt: '2026-05-01'
+    };
+
+    AppState.tasks = [
+        { id: 1, title: 'Instrument - Perbaikan TP', status: 'Proses', progress: 25, subtasks: '4/16', deadline: '2026-05-31', lat: -6.85585, lng: 108.09541, division: 'Pengawas', createdAt: '2026-05-04' },
+        { id: 2, title: 'Pemasangan AWS', status: 'Proses', progress: 0, subtasks: '0/8', deadline: '2026-05-31', lat: -6.865, lng: 108.105, division: 'Elektrikal', createdAt: '2026-05-04' },
+        { id: 3, title: 'Perbaikan Pintu 2', status: 'Terlambat', progress: 0, subtasks: '0/5', deadline: '2026-05-16', lat: -6.845, lng: 108.085, division: 'Mekanikal', createdAt: '2026-05-04' },
+        { id: 4, title: 'Perbaikan pintu 3', status: 'Terlambat', progress: 0, subtasks: '0/5', deadline: '2026-05-16', lat: -6.835, lng: 108.075, division: 'Mekanikal', createdAt: '2026-05-04' },
+        { id: 5, title: 'Scada system Jatigede', status: 'To Do', progress: 0, subtasks: '0/10', deadline: '2026-05-31', division: 'Instrumen', createdAt: '2026-05-04' },
+        { id: 6, title: 'Aplikasi SmartData v.2', status: 'Proses', progress: 45, subtasks: '9/20', deadline: '2026-05-31', division: 'Teknik', createdAt: '2026-05-04' },
+        { id: 7, title: 'Perbaikan Emergency irigasi', status: 'Terlambat', progress: 0, subtasks: '0/3', deadline: '2026-05-23', division: 'Pengawas', createdAt: '2026-05-04' }
+    ];
+
+    AppState.logs = [
+        { id: 1, activity: 'Login Google', desc: 'Masuk menggunakan akun Google', user: 'dodipermana46', type: 'Berhasil', time: '08:20 WIB', date: '25 Mei 2026' },
+        { id: 2, activity: 'Login Google', desc: 'Masuk menggunakan akun Google', user: 'dodipermana46', type: 'Berhasil', time: '13:14 WIB', date: '22 Mei 2026' },
+        { id: 3, activity: 'Update Progres', desc: 'Laporan dikirim: Instrument - Perbaikan TP', user: 'dodipermana46', type: 'Berhasil', time: '12:09 WIB', date: '22 Mei 2026', link: 'Lihat Tugas' },
+        { id: 4, activity: 'Update Progres', desc: 'Laporan dikirim: Instrument - Perbaikan TP', user: 'dodipermana46', type: 'Berhasil', time: '12:09 WIB', date: '22 Mei 2026', link: 'Lihat Tugas' },
+        { id: 5, activity: 'Update Progres', desc: 'Laporan dikirim: Instrument - Perbaikan TP', user: 'dodipermana46', type: 'Berhasil', time: '12:08 WIB', date: '22 Mei 2026', link: 'Lihat Tugas' },
+        { id: 6, activity: 'Update Progres', desc: 'Laporan dikirim: Instrument - Perbaikan TP', user: 'dodipermana46', type: 'Berhasil', time: '12:08 WIB', date: '22 Mei 2026', link: 'Lihat Tugas' },
+        { id: 7, activity: 'Update Progres', desc: 'Laporan dikirim: Instrument - Perbaikan TP', user: 'dodipermana46', type: 'Berhasil', time: '12:07 WIB', date: '22 Mei 2026', link: 'Lihat Tugas' },
+        { id: 8, activity: 'Update Progres', desc: 'Laporan dikirim: Instrument - Perbaikan TP', user: 'dodipermana46', type: 'Berhasil', time: '12:06 WIB', date: '22 Mei 2026', link: 'Lihat Tugas' },
+        { id: 9, activity: 'Update Progres', desc: 'Laporan dikirim: Instrument - Perbaikan TP', user: 'dodipermana46', type: 'Berhasil', time: '12:06 WIB', date: '22 Mei 2026', link: 'Lihat Tugas' },
+        { id: 10, activity: 'Update Progres', desc: 'Laporan dikirim: Instrument - Perbaikan TP', user: 'dodipermana46', type: 'Berhasil', time: '12:03 WIB', date: '22 Mei 2026', link: 'Lihat Tugas' }
+    ];
+
+    AppState.divisions = [
+        { code: 'EL', name: 'Elektrikal' },
+        { code: 'IN', name: 'Instrumen' },
+        { code: 'ME', name: 'Mekanikal' },
+        { code: 'PE', name: 'Pengawas' },
+        { code: 'PJ', name: 'PJT II' },
+        { code: 'TE', name: 'Teknik' }
+    ];
+
+    AppState.positions = [
+        { code: 'DI', name: 'Direktur', division: 'Pengawas' },
+        { code: 'OW', name: 'Owner', division: 'PJT II' },
+        { code: 'PR', name: 'Project Manager', division: 'Pengawas' },
+        { code: 'SU', name: 'Supervisor', division: 'Pengawas' },
+        { code: 'TE', name: 'Teknisi', division: 'Pengawas' }
+    ];
+
+    AppState.chatMessages = [
+        { id: 1, sender: 'fadlan', avatar: 'https://ui-avatars.com/api/?name=fadlan+azis&background=059669&color=fff', text: 'Cek cek', time: '19:25', type: 'text' },
+        { id: 2, sender: 'fadlan', avatar: 'https://ui-avatars.com/api/?name=fadlan+azis&background=059669&color=fff', text: 'Besok rencana pemasangan', time: '19:38', type: 'text', task: { title: 'Instrument - Perbaikan TP', status: 'DOING' } },
+        { id: 3, sender: 'fadlan', avatar: 'https://ui-avatars.com/api/?name=fadlan+azis&background=059669&color=fff', text: '👍', time: '19:38', type: 'emoji' },
+        { id: 4, sender: 'rabbaniwibiksana', avatar: 'https://ui-avatars.com/api/?name=Rabbani+Wibiksana&background=ec4899&color=fff', text: '🔥', time: '20:00', type: 'emoji' }
+    ];
+
+    AppState.notifications = [
+        { id: 1, text: 'fadlan azis mengupdate progres tugas', time: '5 menit lalu', read: false },
+        { id: 2, text: 'Tugas "Pemasangan AWS" mendekati deadline', time: '1 jam lalu', read: false },
+        { id: 3, text: 'Selamat datang di Kerja Bareng!', time: '2 jam lalu', read: true }
+    ];
+}
+
+// ==================== UTILITY FUNCTIONS ====================
+function generateId(prefix) {
+    return prefix + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+}
+
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast show';
+    if (type === 'error') toast.style.background = '#ef4444';
+    else if (type === 'warning') toast.style.background = '#f59e0b';
+    else toast.style.background = '#10b981';
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function updateTime() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    const dateStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    const elTime = document.getElementById('current-time');
+    const elDate = document.getElementById('current-date');
+    if (elTime) elTime.textContent = timeStr;
+    if (elDate) elDate.textContent = dateStr;
+}
+setInterval(updateTime, 1000);
+
+// ==================== AUTH FUNCTIONS ====================
+function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+
+    const user = AppState.users.find(u => (u.email === email || u.username === email) && u.password === password);
+    if (user) {
+        AppState.currentUser = user;
+        AppState.isLoggedIn = true;
+        addLog('Login', 'Masuk ke aplikasi', user.username, 'Berhasil');
+        showToast('Selamat datang, ' + user.name + '!');
+        enterApp();
+    } else {
+        showToast('Email/username atau password salah!', 'error');
+    }
+}
+
+function googleLogin() {
+    const user = AppState.users[0];
+    AppState.currentUser = user;
+    AppState.isLoggedIn = true;
+    addLog('Login Google', 'Masuk menggunakan akun Google', user.username, 'Berhasil');
+    showToast('Login Google berhasil!');
+    enterApp();
+}
+
+function handleRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('reg-name').value;
+    const username = document.getElementById('reg-username').value;
+    const email = document.getElementById('reg-email').value;
+    const password = document.getElementById('reg-password').value;
+
+    if (AppState.users.find(u => u.username === username)) {
+        showToast('Username sudah terdaftar!', 'error'); return;
+    }
+    if (AppState.users.find(u => u.email === email)) {
+        showToast('Email sudah terdaftar!', 'error'); return;
+    }
+
+    const newUser = {
+        id: Date.now(),
+        name, username, email, password,
+        role: 'Member', division: 'Belum Diatur', admin: false, bio: '',
+        avatar: 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name) + '&background=4f46e5&color=fff'
+    };
+    AppState.users.push(newUser);
+    AppState.currentUser = newUser;
+    AppState.isLoggedIn = true;
+    showToast('Akun berhasil dibuat! Selamat datang, ' + name);
+    enterApp();
+}
+
+function logout(e) {
+    if (e) e.stopPropagation();
+    if (!confirm('Yakin ingin keluar?')) return;
+    AppState.currentUser = null;
+    AppState.isLoggedIn = false;
+    document.getElementById('main-app').classList.add('hidden');
+    document.getElementById('login-page').classList.remove('hidden');
+    showToast('Berhasil logout');
+}
+
+function showRegister() {
+    document.getElementById('login-page').classList.add('hidden');
+    document.getElementById('register-page').classList.remove('hidden');
+}
+
+function showLogin() {
+    document.getElementById('register-page').classList.add('hidden');
+    document.getElementById('login-page').classList.remove('hidden');
+}
+
+function togglePassword() {
+    const input = document.getElementById('login-password');
+    const icon = document.getElementById('eye-icon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+
+function enterApp() {
+    document.getElementById('login-page').classList.add('hidden');
+    document.getElementById('register-page').classList.add('hidden');
+    document.getElementById('main-app').classList.remove('hidden');
+    document.getElementById('main-app').classList.add('flex');
+    updateSidebarUser();
+    navigate('beranda');
+}
+
+function updateSidebarUser() {
+    const u = AppState.currentUser;
+    if (!u) return;
+    document.getElementById('sidebar-username').textContent = u.name;
+    document.getElementById('sidebar-role').textContent = u.admin ? 'Admin' : 'Member';
+    document.getElementById('user-avatar').src = u.avatar;
+    const teamId = AppState.team ? AppState.team.id : 'Belum ada tim';
+    document.getElementById('sidebar-team-id').textContent = teamId;
+}
+
+// ==================== MODAL FUNCTIONS ====================
+function openModal(id) {
+    document.getElementById(id).classList.add('active');
+}
+
+function closeModalDirect(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+function closeModal(e, id) {
+    if (e.target === document.getElementById(id)) {
+        document.getElementById(id).classList.remove('active');
+    }
+}
+
+// ==================== LOG FUNCTIONS ====================
+function addLog(activity, desc, user, type) {
+    const now = new Date();
+    AppState.logs.unshift({
+        id: Date.now(),
+        activity, desc, user, type,
+        time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
+        date: now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+    });
+}
+
+// ==================== NAVIGATION ====================
+function navigate(view) {
+    AppState.currentView = view;
+    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+    const navEl = document.getElementById('nav-' + view);
+    if (navEl) navEl.classList.add('active');
+
+    const titles = {
+        beranda: 'Beranda', tugas: 'Tugas', laporan: 'Laporan', chat: 'Chat Tim',
+        tim: 'Tim', monitor: 'Monitoring', kurva: 'Jadwal & Kurva S', kalender: 'Kalender',
+        peta: 'Peta Tugas', log: 'Log Aktivitas', pengaturan: 'Pengaturan', panduan: 'Panduan',
+        profil: 'Profil Saya'
+    };
+    document.getElementById('page-title').textContent = titles[view] || view;
+    renderView(view);
+}
+
+function renderView(view) {
+    const container = document.getElementById('content-area');
+    container.innerHTML = '';
+    switch(view) {
+        case 'beranda': renderBeranda(container); break;
+        case 'panduan': renderPanduan(container); break;
+        case 'tim': renderTim(container); break;
+        case 'peta': renderPeta(container); break;
+        case 'log': renderLog(container); break;
+        case 'kalender': renderKalender(container); break;
+        case 'monitor': renderMonitor(container); break;
+        case 'kurva': renderKurva(container); break;
+        case 'chat': renderChat(container); break;
+        case 'pengaturan': renderPengaturan(container); break;
+        case 'profil': renderProfil(container); break;
+        case 'tugas': renderTugas(container); break;
+        case 'laporan': renderLaporan(container); break;
+        default: renderBeranda(container);
+    }
+}
+
+
+// ==================== RENDER: BERANDA ====================
+function renderBeranda(container) {
+    const taskCount = AppState.tasks.length;
+    const doneCount = AppState.tasks.filter(t => t.status === 'Selesai').length;
+    const activeCount = AppState.tasks.filter(t => t.status === 'Proses').length;
+    const lateCount = AppState.tasks.filter(t => t.status === 'Terlambat').length;
+    const todoCount = AppState.tasks.filter(t => t.status === 'To Do').length;
+
+    container.innerHTML = `
+        <div class="animate-fade-in space-y-6 max-w-7xl mx-auto">
+            <div class="gradient-hero rounded-2xl p-8 text-white shadow-2xl shadow-indigo-200 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl"></div>
+                <div class="absolute bottom-0 left-0 w-48 h-48 bg-indigo-400/20 rounded-full translate-y-1/2 -translate-x-1/4 blur-2xl"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <i class="fa-solid fa-rocket text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold">Selamat Datang, ${AppState.currentUser ? AppState.currentUser.name.split(' ')[0] : 'User'}!</h2>
+                            <p class="text-indigo-100 text-sm">Kelola tim dan proyek Anda dengan lebih efisien.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 mt-6">
+                        <button onclick="navigate('panduan')" class="px-5 py-2.5 bg-white text-indigo-700 rounded-xl font-semibold text-sm hover:bg-indigo-50 transition shadow-lg">
+                            <i class="fa-solid fa-play mr-2"></i>Mulai Panduan
+                        </button>
+                        <button onclick="openModal('modal-tambah-tugas')" class="px-5 py-2.5 bg-indigo-600/50 backdrop-blur-sm text-white border border-white/30 rounded-xl font-semibold text-sm hover:bg-indigo-600/70 transition">
+                            <i class="fa-solid fa-plus mr-2"></i>Buat Tugas
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm card-hover">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-list-check"></i></div>
+                        <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-md">+${activeCount}</span>
+                    </div>
+                    <div class="text-2xl font-bold text-slate-800">${taskCount}</div>
+                    <div class="text-xs text-slate-500 mt-1">Tugas Aktif</div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm card-hover">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-check-circle"></i></div>
+                        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">+${doneCount}</span>
+                    </div>
+                    <div class="text-2xl font-bold text-slate-800">${doneCount}</div>
+                    <div class="text-xs text-slate-500 mt-1">Selesai Minggu Ini</div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm card-hover">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></div>
+                        <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-md">${todoCount}</span>
+                    </div>
+                    <div class="text-2xl font-bold text-slate-800">${todoCount}</div>
+                    <div class="text-xs text-slate-500 mt-1">To Do</div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm card-hover">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-md">${lateCount > 0 ? 'Aksi' : 'Aman'}</span>
+                    </div>
+                    <div class="text-2xl font-bold text-slate-800">${lateCount}</div>
+                    <div class="text-xs text-slate-500 mt-1">Terlambat</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="font-bold text-slate-800">Distribusi Status Tugas</h3>
+                        <span class="text-xs text-slate-400">${taskCount} total tugas utama</span>
+                    </div>
+                    <div class="space-y-4">
+                        ${renderProgressBar('Antrean', todoCount, taskCount, 'bg-slate-400')}
+                        ${renderProgressBar('Dikerjakan', activeCount, taskCount, 'bg-primary-500')}
+                        ${renderProgressBar('Review', AppState.tasks.filter(t => t.status === 'Review').length, taskCount, 'bg-amber-400')}
+                        ${renderProgressBar('Selesai', doneCount, taskCount, 'bg-emerald-500')}
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                    <h3 class="font-bold text-slate-800 mb-4">Personel Teraktif</h3>
+                    <div class="space-y-4">
+                        ${AppState.users.slice(0,3).map((m,i) => `
+                            <div class="flex items-center gap-3">
+                                <div class="w-6 h-6 rounded-full ${i===0?'bg-amber-100 text-amber-700':i===1?'bg-slate-100 text-slate-500':'bg-amber-700 text-white'} flex items-center justify-center text-xs font-bold">${i+1}</div>
+                                <img src="${m.avatar}" class="w-10 h-10 rounded-full">
+                                <div class="flex-1"><div class="text-sm font-semibold text-slate-800">${m.username}</div><div class="text-xs text-slate-400">${[83,24,3][i]} laporan</div></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderProgressBar(label, value, total, colorClass) {
+    const pct = total > 0 ? Math.round((value/total)*100) : 0;
+    return `
+        <div>
+            <div class="flex justify-between text-sm mb-1"><span class="text-slate-600">${label}</span><span class="font-semibold text-slate-800">${value} (${pct}%)</span></div>
+            <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${colorClass} rounded-full" style="width:${pct}%"></div></div>
+        </div>
+    `;
+}
+
+// ==================== RENDER: PANDUAN ====================
+function renderPanduan(container) {
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-5xl mx-auto space-y-6">
+            <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-3xl"></div>
+                <div class="relative z-10 flex items-start gap-5">
+                    <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0"><i class="fa-solid fa-book-open text-2xl"></i></div>
+                    <div>
+                        <h2 class="text-2xl font-bold mb-2">Panduan Penggunaan</h2>
+                        <p class="text-indigo-100 text-sm leading-relaxed max-w-xl">Ikuti langkah-langkah agar tim bisa bekerja bersama dengan lancar. Setup hanya perlu dilakukan sekali oleh Admin.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-1 space-y-3">
+                    <div onclick="scrollToStep('step1')" class="bg-white rounded-xl p-4 border border-slate-100 shadow-sm flex items-center gap-3 cursor-pointer hover:border-indigo-300 transition">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">1</div>
+                        <div><div class="text-sm font-semibold text-slate-800">Buat ID Tim</div><div class="text-xs text-slate-500">Setup awal</div></div>
+                    </div>
+                    <div onclick="scrollToStep('step2')" class="bg-white rounded-xl p-4 border border-slate-100 shadow-sm flex items-center gap-3 cursor-pointer hover:border-indigo-300 transition">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">2</div>
+                        <div><div class="text-sm font-semibold text-slate-800">Anggota Bergabung</div><div class="text-xs text-slate-500">Undang tim</div></div>
+                    </div>
+                    <div onclick="scrollToStep('step3')" class="bg-white rounded-xl p-4 border border-slate-100 shadow-sm flex items-center gap-3 cursor-pointer hover:border-indigo-300 transition">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">3</div>
+                        <div><div class="text-sm font-semibold text-slate-800">Divisi & Jabatan</div><div class="text-xs text-slate-500">Struktur tim</div></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 space-y-4">
+                    <div id="step1" class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</div>
+                            <h3 class="font-bold text-slate-800">Buat ID Tim (Admin)</h3>
+                            <span class="ml-auto text-xs text-slate-400">Hanya perlu dilakukan sekali</span>
+                        </div>
+                        <div class="space-y-3 pl-11">
+                            <div class="flex gap-3"><div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">1</div><p class="text-sm text-slate-600">Buka halaman <span class="font-semibold text-slate-800">Profil</span> atau ketuk tab Profil di menu navigasi.</p></div>
+                            <div class="flex gap-3"><div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">2</div><p class="text-sm text-slate-600">Klik <span class="font-semibold text-slate-800">"Buat Tim Baru (Otomatis)"</span>. Sistem akan membuat ID Tim acak seperti <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 text-xs">TM-A1B2C3</span>.</p></div>
+                            <div class="flex gap-3"><div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">3</div><p class="text-sm text-slate-600">Bagikan ID Tim ke anggota menggunakan tombol <span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-semibold">Salin ID</span> atau <span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-semibold">Undang WhatsApp</span>.</p></div>
+                        </div>
+                        <div class="mt-4 ml-11 bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-start gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+                            <p class="text-xs text-amber-800">ID Tim bersifat permanen — tidak bisa diubah setelah dibuat. Satu akun hanya bisa bergabung ke satu tim.</p>
+                        </div>
+                        ${!AppState.team || AppState.currentUser?.admin ? `
+                        <div class="mt-4 ml-11">
+                            <button onclick="openModal('modal-buat-tim')" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-md shadow-indigo-200">
+                                <i class="fa-solid fa-plus mr-2"></i>Buat Tim Sekarang
+                            </button>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <div id="step2" class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-bold">2</div>
+                            <h3 class="font-bold text-slate-800">Anggota Bergabung ke Tim</h3>
+                        </div>
+                        <div class="pl-11 space-y-2">
+                            <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-100 cursor-pointer hover:border-indigo-200 transition" onclick="openModal('modal-gabung-tim')">
+                                <i class="fa-solid fa-user-check text-emerald-500"></i>
+                                <div class="text-sm text-slate-600"><span class="font-semibold text-slate-800">Gabung ke Tim</span> — Masukkan ID Tim untuk bergabung.</div>
+                                <i class="fa-solid fa-chevron-right ml-auto text-slate-400 text-xs"></i>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-100">
+                                <i class="fa-solid fa-user-shield text-indigo-500"></i>
+                                <div class="text-sm text-slate-600"><span class="font-semibold text-slate-800">Setujui Anggota Baru</span> — Admin harus menyetujui anggota baru.</div>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-100">
+                                <i class="fa-solid fa-user-minus text-rose-500"></i>
+                                <div class="text-sm text-slate-600"><span class="font-semibold text-slate-800">Lepas Anggota dari Tim</span> — Hanya bisa dilakukan oleh Admin.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="step3" class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm font-bold">3</div>
+                            <h3 class="font-bold text-slate-800">Divisi & Jabatan</h3>
+                        </div>
+                        <div class="pl-11">
+                            <p class="text-sm text-slate-600 mb-4">Atur struktur organisasi tim Anda melalui halaman <span class="font-semibold text-slate-800 cursor-pointer text-indigo-600" onclick="navigate('pengaturan')">Pengaturan</span>.</p>
+                            <button onclick="navigate('pengaturan')" class="px-4 py-2 bg-white border border-indigo-200 text-indigo-700 rounded-xl text-sm font-semibold hover:bg-indigo-50 transition">
+                                <i class="fa-solid fa-gear mr-2"></i>Buka Pengaturan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function scrollToStep(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ==================== RENDER: TIM ====================
+function renderTim(container) {
+    const filter = window.timFilter || 'Semua';
+    let members = AppState.users;
+    if (filter === 'Admin') members = members.filter(m => m.admin);
+    if (filter === 'User') members = members.filter(m => !m.admin);
+    if (filter === 'Belum Diatur') members = members.filter(m => m.division === 'Belum Diatur');
+
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-7xl mx-auto space-y-6">
+            <div class="gradient-hero rounded-2xl p-6 text-white shadow-xl flex items-center justify-between relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl"></div>
+                <div class="relative z-10 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center"><i class="fa-solid fa-users text-2xl"></i></div>
+                    <div>
+                        <div class="text-xs text-indigo-200 uppercase tracking-wider font-semibold">Ruang Kerja Tim</div>
+                        <h2 class="text-2xl font-bold">${AppState.team ? AppState.team.id : 'Belum ada tim'}</h2>
+                        <p class="text-sm text-indigo-100">${AppState.users.length} personel · ${AppState.divisions.length} divisi · ${AppState.users.filter(u=>u.admin).length} admin</p>
+                    </div>
+                </div>
+                ${AppState.team ? `
+                <button onclick="copyToClipboard('${AppState.team.id}')" class="relative z-10 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-sm font-semibold hover:bg-white/30 transition">
+                    <i class="fa-regular fa-copy mr-2"></i>Salin ID Tim
+                </button>
+                ` : `
+                <button onclick="openModal('modal-buat-tim')" class="relative z-10 px-4 py-2 bg-white text-indigo-700 rounded-xl text-sm font-semibold hover:bg-indigo-50 transition shadow-lg">
+                    <i class="fa-solid fa-plus mr-2"></i>Buat Tim
+                </button>
+                `}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl"><i class="fa-solid fa-users"></i></div>
+                    <div><div class="text-2xl font-bold text-slate-800">${AppState.users.length}</div><div class="text-xs text-slate-500">Total Personel</div></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xl"><i class="fa-solid fa-building"></i></div>
+                    <div><div class="text-2xl font-bold text-slate-800">${AppState.divisions.length}</div><div class="text-xs text-slate-500">Unit Divisi</div></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div><div class="text-2xl font-bold text-slate-800">${AppState.users.filter(u=>u.admin).length}</div><div class="text-xs text-slate-500">Administrator</div></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl"><i class="fa-regular fa-clock"></i></div>
+                    <div><div class="text-2xl font-bold text-slate-800">0</div><div class="text-xs text-slate-500">Menunggu</div></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-100 shadow-sm">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+                        <h3 class="font-bold text-slate-800">Daftar Personel</h3>
+                        <span class="bg-slate-100 text-slate-600 text-xs font-bold px-2 py-1 rounded-md">${members.length}</span>
+                    </div>
+                </div>
+                <div class="p-4 border-b border-slate-100 flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="tim-search" oninput="filterTimSearch(this.value)" placeholder="Cari nama, username, divisi, atau jabatan..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="setTimFilter('Semua')" class="px-4 py-2 ${filter==='Semua'?'bg-indigo-600 text-white':'bg-white text-slate-600 border border-slate-200'} rounded-xl text-sm font-medium transition">Semua</button>
+                        <button onclick="setTimFilter('Admin')" class="px-4 py-2 ${filter==='Admin'?'bg-indigo-600 text-white':'bg-white text-slate-600 border border-slate-200'} rounded-xl text-sm font-medium transition">Admin</button>
+                        <button onclick="setTimFilter('User')" class="px-4 py-2 ${filter==='User'?'bg-indigo-600 text-white':'bg-white text-slate-600 border border-slate-200'} rounded-xl text-sm font-medium transition">User</button>
+                        <button onclick="setTimFilter('Belum Diatur')" class="px-4 py-2 ${filter==='Belum Diatur'?'bg-indigo-600 text-white':'bg-white text-slate-600 border border-slate-200'} rounded-xl text-sm font-medium transition">Belum Diatur</button>
+                    </div>
+                </div>
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="tim-grid">
+                    ${members.map(m => renderMemberCard(m)).join('')}
+                </div>
+            </div>
+            <p class="text-center text-xs text-slate-400"><i class="fa-regular fa-lightbulb mr-1"></i>Klik kartu personel untuk mengatur jabatan, divisi, atau hak akses admin.</p>
+        </div>
+    `;
+}
+
+function renderMemberCard(m) {
+    const isMe = AppState.currentUser && m.id === AppState.currentUser.id;
+    return `
+        <div class="group bg-white border border-slate-100 rounded-xl p-5 hover:border-indigo-300 hover:shadow-lg transition-all cursor-pointer card-hover" onclick="openEditAnggota(${m.id})">
+            <div class="flex items-start gap-3 mb-4">
+                <img src="${m.avatar}" class="w-12 h-12 rounded-full border-2 border-white shadow-sm">
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-slate-800 text-sm truncate">${m.name}</span>
+                        ${isMe ? '<span class="text-[10px] bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded font-bold border border-indigo-100">Anda</span>' : ''}
+                    </div>
+                    <div class="text-xs text-slate-400">${m.username}</div>
+                </div>
+                ${m.admin ? '<span class="status-badge bg-emerald-100 text-emerald-700 border border-emerald-200">Admin</span>' : ''}
+            </div>
+            <div class="space-y-2 pt-3 border-t border-slate-50">
+                <div class="flex justify-between text-xs">
+                    <span class="text-slate-400 uppercase tracking-wider font-semibold">Jabatan</span>
+                    <span class="font-semibold text-indigo-600">${m.role}</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                    <span class="text-slate-400 uppercase tracking-wider font-semibold">Divisi</span>
+                    <span class="font-semibold text-slate-700">${m.division}</span>
+                </div>
+            </div>
+            <div class="mt-3 text-xs text-slate-400 italic">${m.bio || 'Tidak ada keterangan'}</div>
+        </div>
+    `;
+}
+
+function setTimFilter(f) {
+    window.timFilter = f;
+    renderTim(document.getElementById('content-area'));
+}
+
+function filterTimSearch(q) {
+    const grid = document.getElementById('tim-grid');
+    if (!grid) return;
+    const cards = grid.children;
+    for (let card of cards) {
+        const text = card.innerText.toLowerCase();
+        card.style.display = text.includes(q.toLowerCase()) ? '' : 'none';
+    }
+}
+
+
+// ==================== RENDER: PETA TUGAS ====================
+function renderPeta(container) {
+    const prosesTasks = AppState.tasks.filter(t => t.status === 'Proses');
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-7xl mx-auto h-[calc(100vh-140px)] flex gap-6">
+            <div class="w-96 bg-white rounded-xl border border-slate-100 shadow-sm flex flex-col overflow-hidden">
+                <div class="p-5 border-b border-slate-100">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <h3 class="font-bold text-slate-800">Peta Tugas</h3>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 mb-4">
+                        <div class="text-center p-2 bg-slate-50 rounded-lg border border-slate-100">
+                            <div class="text-lg font-bold text-slate-800">${AppState.tasks.length}</div><div class="text-[10px] text-slate-500">Total</div>
+                        </div>
+                        <div class="text-center p-2 bg-indigo-50 rounded-lg border border-indigo-100">
+                            <div class="text-lg font-bold text-indigo-700">${AppState.tasks.filter(t=>t.status==='Proses').length}</div><div class="text-[10px] text-indigo-500">Proses</div>
+                        </div>
+                        <div class="text-center p-2 bg-rose-50 rounded-lg border border-rose-100">
+                            <div class="text-lg font-bold text-rose-700">${AppState.tasks.filter(t=>t.status==='Terlambat').length}</div><div class="text-[10px] text-rose-500">Terlambat</div>
+                        </div>
+                        <div class="text-center p-2 bg-emerald-50 rounded-lg border border-emerald-100">
+                            <div class="text-lg font-bold text-emerald-700">${AppState.tasks.filter(t=>t.status==='Selesai').length}</div><div class="text-[10px] text-emerald-500">Selesai</div>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" oninput="filterPeta(this.value)" placeholder="Cari tugas..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+                    <div class="flex gap-2 mt-3">
+                        <button onclick="setPetaFilter('Semua')" class="flex-1 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold">Semua</button>
+                        <button onclick="setPetaFilter('Proses')" class="flex-1 py-1.5 bg-white text-slate-600 border border-slate-200 rounded-lg text-xs font-semibold">Proses</button>
+                        <button onclick="setPetaFilter('Terlambat')" class="flex-1 py-1.5 bg-white text-slate-600 border border-slate-200 rounded-lg text-xs font-semibold">Terlambat</button>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2" id="peta-list">
+                    ${AppState.tasks.map(t => renderPetaItem(t)).join('')}
+                </div>
+                <div class="p-3 border-t border-slate-100 text-center text-xs text-slate-400">${AppState.tasks.length} lokasi tugas</div>
+            </div>
+            <div class="flex-1 bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden relative">
+                <div id="map" class="map-container w-full h-full"></div>
+            </div>
+        </div>
+    `;
+    setTimeout(initMap, 100);
+}
+
+function renderPetaItem(t) {
+    return `
+        <div class="peta-task-item p-3 rounded-xl border border-slate-100 hover:border-indigo-300 hover:shadow-md transition cursor-pointer bg-white" data-id="${t.id}" onclick="focusTaskOnMap(${t.id})">
+            <div class="flex items-center gap-2 mb-2">
+                <div class="w-2 h-2 rounded-full ${t.status === 'Proses' ? 'bg-indigo-500' : t.status === 'Terlambat' ? 'bg-rose-500' : 'bg-emerald-500'}"></div>
+                <span class="text-sm font-semibold text-slate-800">${t.title}</span>
+            </div>
+            <div class="flex items-center gap-2 mb-2">
+                <span class="status-badge ${t.status === 'Proses' ? 'bg-indigo-100 text-indigo-700' : t.status === 'Terlambat' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${t.status}</span>
+                <span class="text-[10px] text-slate-400 bg-slate-50 px-2 py-0.5 rounded border border-slate-100">${formatDate(t.deadline)}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-2">
+                <div class="h-full ${t.progress > 0 ? 'bg-indigo-500' : 'bg-slate-300'}" style="width:${t.progress}%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400">
+                <span>${t.progress}%</span>
+                <span>${t.subtasks} sub-tugas</span>
+            </div>
+        </div>
+    `;
+}
+
+function filterPeta(q) {
+    document.querySelectorAll('.peta-task-item').forEach(el => {
+        el.style.display = el.innerText.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+    });
+}
+
+function setPetaFilter(status) {
+    document.querySelectorAll('.peta-task-item').forEach(el => {
+        const taskStatus = el.querySelector('.status-badge').textContent;
+        el.style.display = (status === 'Semua' || taskStatus === status) ? '' : 'none';
+    });
+}
+
+function initMap() {
+    const mapEl = document.getElementById('map');
+    if (!mapEl) return;
+    if (AppState.mapInstance) { AppState.mapInstance.remove(); AppState.mapInstance = null; }
+    AppState.mapInstance = L.map('map').setView([-6.855, 108.09], 13);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd', maxZoom: 20
+    }).addTo(AppState.mapInstance);
+    AppState.tasks.forEach(t => {
+        const color = t.status === 'Proses' ? '#4f46e5' : t.status === 'Terlambat' ? '#ef4444' : '#10b981';
+        const marker = L.divIcon({
+            className: 'custom-marker',
+            html: `<div style="background:${color};color:white;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:11px;border:3px solid white;box-shadow:0 4px 12px rgba(0,0,0,0.3);cursor:pointer;">${t.progress}%</div>`,
+            iconSize: [44, 44], iconAnchor: [22, 22]
+        });
+        const m = L.marker([t.lat, t.lng], {icon: marker}).addTo(AppState.mapInstance);
+        m.bindPopup(`<b>${t.title}</b><br>Status: ${t.status}<br>Progress: ${t.progress}%<br>Deadline: ${formatDate(t.deadline)}`);
+    });
+}
+
+function focusTaskOnMap(id) {
+    const t = AppState.tasks.find(x => x.id === id);
+    if (t && AppState.mapInstance) {
+        AppState.mapInstance.setView([t.lat, t.lng], 15);
+    }
+}
+
+// ==================== RENDER: LOG AKTIVITAS ====================
+function renderLog(container) {
+    const logs = AppState.logs;
+    const total = logs.length;
+    const berhasil = logs.filter(l => l.type === 'Berhasil').length;
+    const peringatan = logs.filter(l => l.type === 'Peringatan').length;
+
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-7xl mx-auto space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <div class="lg:col-span-1 space-y-4">
+                    <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-xl p-5 text-white shadow-lg">
+                        <div class="text-xs text-indigo-200 uppercase tracking-wider font-semibold mb-1">Total Filter</div>
+                        <div class="text-4xl font-bold">${total}</div>
+                        <div class="text-xs text-indigo-200 mt-1">Log ditemukan</div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+                        <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-3">Log Anda</div>
+                        <div class="text-3xl font-bold text-slate-800">${logs.filter(l => l.user === AppState.currentUser?.username).length}</div>
+                        <div class="text-xs text-slate-400 mt-1">Tercatat</div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+                        <div class="flex justify-between items-center mb-2"><span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Berhasil</span><span class="text-2xl font-bold text-emerald-600">${berhasil}</span></div>
+                        <div class="text-xs text-slate-400">Sukses</div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+                        <div class="flex justify-between items-center mb-2"><span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Peringatan</span><span class="text-2xl font-bold text-amber-500">${peringatan}</span></div>
+                        <div class="text-xs text-slate-400">Perlu diperhatikan</div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+                        <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-3">Aktivitas 7 Hari</div>
+                        <div class="flex items-end gap-1 h-16">
+                            ${[40,15,65,55,20,10,5].map((h,i) => `
+                                <div class="flex-1 bg-indigo-500 rounded-t-sm hover:bg-indigo-600 transition relative group" style="height:${h}%"></div>
+                            `).join('')}
+                        </div>
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                            <span>19/05</span><span>20/05</span><span>21/05</span><span>22/05</span><span>23/05</span><span>24/05</span><span>25/05</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-3 space-y-4">
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-4 flex flex-wrap items-center gap-3">
+                        <button class="px-3 py-1.5 bg-slate-800 text-white rounded-lg text-xs font-semibold">Semua</button>
+                        <button class="px-3 py-1.5 bg-white text-slate-600 border border-slate-200 rounded-lg text-xs font-semibold hover:bg-slate-50"><i class="fa-solid fa-circle text-blue-400 text-[8px] mr-1"></i>Info</button>
+                        <button class="px-3 py-1.5 bg-white text-slate-600 border border-slate-200 rounded-lg text-xs font-semibold hover:bg-slate-50"><i class="fa-solid fa-circle text-emerald-400 text-[8px] mr-1"></i>Berhasil</button>
+                        <button class="px-3 py-1.5 bg-white text-slate-600 border border-slate-200 rounded-lg text-xs font-semibold hover:bg-slate-50"><i class="fa-solid fa-circle text-amber-400 text-[8px] mr-1"></i>Peringatan</button>
+                        <div class="ml-auto flex items-center gap-2">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" oninput="filterLog(this.value)" class="pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none w-40" placeholder="Cari log...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+                        <table class="w-full text-sm" id="log-table">
+                            <thead><tr class="border-b border-slate-100 text-xs text-slate-400 uppercase tracking-wider">
+                                <th class="text-left p-4 font-semibold">Aktivitas</th>
+                                <th class="text-left p-4 font-semibold">Pengguna</th>
+                                <th class="text-left p-4 font-semibold">Tipe</th>
+                                <th class="text-left p-4 font-semibold">Waktu</th>
+                            </tr></thead>
+                            <tbody class="divide-y divide-slate-50">
+                                ${logs.map(l => `
+                                    <tr class="log-row hover:bg-slate-50/50 transition">
+                                        <td class="p-4">
+                                            <div class="flex items-start gap-3">
+                                                <div class="w-8 h-8 rounded-full ${l.type==='Berhasil'?'bg-emerald-50 text-emerald-600':'bg-amber-50 text-amber-600'} flex items-center justify-center shrink-0 mt-0.5">
+                                                    <i class="fa-solid ${l.activity.includes('Login')?'fa-right-to-bracket':'fa-check'}"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="font-semibold text-slate-800 text-sm">${l.activity}</div>
+                                                    <div class="text-xs text-slate-400 mt-0.5">${l.desc}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="p-4">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold">${l.user.charAt(0).toUpperCase()}</div>
+                                                <span class="text-sm text-slate-600">${l.user}</span>
+                                            </div>
+                                        </td>
+                                        <td class="p-4">
+                                            <span class="status-badge ${l.type==='Berhasil'?'bg-emerald-100 text-emerald-700 border border-emerald-200':'bg-amber-100 text-amber-700 border border-amber-200'}">
+                                                <i class="fa-solid fa-check-circle mr-1"></i>${l.type}
+                                            </span>
+                                        </td>
+                                        <td class="p-4">
+                                            <div class="text-sm font-semibold text-slate-700">${l.time}</div>
+                                            <div class="text-xs text-slate-400">${l.date}</div>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function filterLog(q) {
+    document.querySelectorAll('.log-row').forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+    });
+}
+
+// ==================== RENDER: KALENDER ====================
+function renderKalender(container) {
+    const taskCount = AppState.tasks.length;
+    const todoCount = AppState.tasks.filter(t => t.status === 'To Do').length;
+    const lateCount = AppState.tasks.filter(t => t.status === 'Terlambat').length;
+    const upcoming = AppState.tasks.filter(t => {
+        const d = new Date(t.deadline);
+        const now = new Date();
+        const diff = Math.ceil((d - now) / (1000 * 60 * 60 * 24));
+        return diff >= 0 && diff <= 7 && t.status !== 'Selesai';
+    }).length;
+
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-7xl mx-auto space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm card-hover">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-2">Total Aktif</div>
+                    <div class="text-3xl font-bold text-indigo-600">${taskCount}</div>
+                    <div class="text-xs text-slate-400 mt-1">tugas berjalan</div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm card-hover">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-2">To Do</div>
+                    <div class="text-3xl font-bold text-amber-500">${todoCount}</div>
+                    <div class="text-xs text-slate-400 mt-1">belum dikerjakan</div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm card-hover">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-2">Terlambat</div>
+                    <div class="text-3xl font-bold text-rose-500">${lateCount}</div>
+                    <div class="text-xs text-slate-400 mt-1">melewati tenggat</div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm card-hover">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-2">Tenggat 7 Hari</div>
+                    <div class="text-3xl font-bold text-emerald-600">${upcoming}</div>
+                    <div class="text-xs text-slate-400 mt-1">segera jatuh tempo</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <div class="lg:col-span-3 bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-4">
+                            <button class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 transition"><i class="fa-solid fa-chevron-left"></i></button>
+                            <div class="text-center">
+                                <h3 class="text-xl font-bold text-slate-800">Mei 2026</h3>
+                                <p class="text-xs text-slate-400">${taskCount} tugas aktif</p>
+                            </div>
+                            <button class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 transition"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="setKalenderFilter('Semua')" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold">Semua</button>
+                            <button onclick="setKalenderFilter('To Do')" class="px-3 py-1.5 bg-white text-slate-600 border border-slate-200 rounded-lg text-xs font-semibold">To Do</button>
+                            <button onclick="setKalenderFilter('On Going')" class="px-3 py-1.5 bg-white text-slate-600 border border-slate-200 rounded-lg text-xs font-semibold">On Going</button>
+                            <button onclick="setKalenderFilter('Terlambat')" class="px-3 py-1.5 bg-white text-slate-600 border border-slate-200 rounded-lg text-xs font-semibold">Terlambat</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-px bg-slate-100 border border-slate-100 rounded-xl overflow-hidden">
+                        ${['SEN','SEL','RAB','KAM','JUM','SAB','MIN'].map(d => `<div class="bg-slate-50 p-2 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wider">${d}</div>`).join('')}
+                        ${Array.from({length:3}, () => `<div class="bg-white p-2 min-h-[100px]"></div>`).join('')}
+                        ${Array.from({length:31}, (_,i) => {
+                            const d = i+1;
+                            const isToday = d === 25;
+                            const dayTasks = AppState.tasks.filter(t => new Date(t.deadline).getDate() === d);
+                            return `
+                                <div class="calendar-day bg-white p-2 relative ${isToday?'bg-indigo-50/30':''}">
+                                    <span class="text-sm font-semibold ${[3,10,17,24,31].includes(d)?'text-rose-500':'text-slate-700'} ${isToday?'w-7 h-7 bg-indigo-600 text-white rounded-full flex items-center justify-center':''}">${d}</span>
+                                    ${dayTasks.length > 0 ? `<div class="mt-1 space-y-0.5">${dayTasks.map(t => `
+                                        <div class="text-[9px] p-1 rounded ${t.status==='Terlambat'?'bg-rose-500 text-white':t.status==='Proses'?'bg-indigo-500 text-white':'bg-slate-400 text-white'} font-medium truncate cursor-pointer hover:opacity-80" onclick="navigate('tugas')">${t.title.substring(0,12)}...</div>
+                                    `).join('')}</div>` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-slate-800 text-sm"><i class="fa-regular fa-clock text-indigo-500 mr-2"></i>Tenggat Terdekat</h4>
+                        </div>
+                        <div class="space-y-3 max-h-64 overflow-y-auto custom-scroll pr-1">
+                            ${AppState.tasks.filter(t => t.status !== 'Selesai').map(t => `
+                                <div class="flex items-start gap-3 p-3 rounded-lg bg-slate-50 border border-slate-100 hover:border-indigo-200 transition cursor-pointer" onclick="navigate('tugas')">
+                                    <div class="w-2 h-2 rounded-full ${t.status==='Terlambat'?'bg-rose-500':t.status==='Proses'?'bg-indigo-500':'bg-amber-500'} mt-1.5 shrink-0"></div>
+                                    <div class="flex-1">
+                                        <div class="text-sm font-semibold text-slate-800">${t.title}</div>
+                                        <div class="text-[10px] text-slate-400 mt-1"><i class="fa-regular fa-calendar mr-1"></i>${formatDate(t.deadline)}</div>
+                                    </div>
+                                    <span class="status-badge ${t.status==='Terlambat'?'bg-rose-100 text-rose-700':t.status==='Proses'?'bg-indigo-100 text-indigo-700':'bg-amber-100 text-amber-700'}">${t.status.toUpperCase()}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-triangle-exclamation text-rose-500 mr-2"></i>Terlambat</h4>
+                            <span class="text-xs text-rose-600 font-bold bg-rose-50 px-2 py-0.5 rounded">${lateCount}</span>
+                        </div>
+                        <div class="space-y-3">
+                            ${AppState.tasks.filter(t => t.status === 'Terlambat').map(t => `
+                                <div class="p-3 rounded-lg bg-rose-50 border border-rose-100">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <span class="text-sm font-semibold text-rose-800">${t.title}</span>
+                                        <span class="text-[10px] font-bold text-rose-600 bg-white px-1.5 py-0.5 rounded border border-rose-100">Overdue</span>
+                                    </div>
+                                    <div class="text-[10px] text-rose-400"><i class="fa-regular fa-calendar mr-1"></i>${formatDate(t.deadline)}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function setKalenderFilter(f) {
+    // Simplified filter - in real app would re-render calendar
+    showToast('Filter kalender: ' + f);
+}
+
+// ==================== RENDER: MONITOR ====================
+function renderMonitor(container) {
+    const totalTasks = AppState.tasks.length;
+    const totalSubtasks = AppState.tasks.reduce((a,t) => a + parseInt(t.subtasks.split('/')[1]), 0);
+    const doneSubtasks = AppState.tasks.reduce((a,t) => a + parseInt(t.subtasks.split('/')[0]), 0);
+    const healthScore = totalSubtasks > 0 ? Math.round((doneSubtasks/totalSubtasks)*100) : 0;
+
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-7xl mx-auto space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 gradient-hero rounded-2xl p-8 text-white shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl"></div>
+                    <div class="relative z-10 flex items-center gap-8">
+                        <div class="relative">
+                            <svg class="w-32 h-32 transform -rotate-90">
+                                <circle cx="64" cy="64" r="56" stroke="rgba(255,255,255,0.2)" stroke-width="8" fill="none"/>
+                                <circle cx="64" cy="64" r="56" stroke="white" stroke-width="8" fill="none" stroke-dasharray="351.86" stroke-dashoffset="${351.86 - (351.86 * healthScore / 100)}" stroke-linecap="round"/>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span class="text-3xl font-bold">${healthScore}</span>
+                                <span class="text-xs text-indigo-200 uppercase tracking-wider">Persen</span>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-xs text-indigo-200 uppercase tracking-wider font-semibold mb-1">Skor Kesehatan Proyek</div>
+                            <h2 class="text-2xl font-bold mb-2">${healthScore < 30 ? 'Butuh Perhatian' : healthScore < 70 ? 'Cukup Baik' : 'Sangat Baik'} <i class="fa-solid fa-triangle-exclamation ${healthScore < 30 ? 'text-amber-300' : 'text-emerald-300'}"></i></h2>
+                            <p class="text-sm text-indigo-100 mb-4">${doneSubtasks} dari ${totalSubtasks} total pekerjaan telah diselesaikan oleh tim.</p>
+                            <div class="flex gap-6">
+                                <div><div class="text-xs text-indigo-200 uppercase tracking-wider">Tugas Utama</div><div class="text-xl font-bold">${AppState.tasks.filter(t=>t.status==='Selesai').length} <span class="text-sm font-normal text-indigo-200">/ ${totalTasks}</span></div></div>
+                                <div><div class="text-xs text-indigo-200 uppercase tracking-wider">Sub-Tugas</div><div class="text-xl font-bold">${doneSubtasks} <span class="text-sm font-normal text-indigo-200">/ ${totalSubtasks}</span></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm flex flex-col justify-center">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3"><i class="fa-solid fa-users"></i></div>
+                        <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Anggota Tim</div>
+                        <div class="text-2xl font-bold text-slate-800">${AppState.users.length} <span class="text-sm font-normal text-slate-400">orang</span></div>
+                    </div>
+                    <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm flex flex-col justify-center">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3"><i class="fa-solid fa-check-circle"></i></div>
+                        <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Selesai</div>
+                        <div class="text-2xl font-bold text-slate-800">${AppState.tasks.filter(t=>t.status==='Selesai').length} <span class="text-sm font-normal text-slate-400">item</span></div>
+                    </div>
+                    <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm flex flex-col justify-center">
+                        <div class="w-10 h-10 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center mb-3"><i class="fa-solid fa-file-lines"></i></div>
+                        <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Laporan</div>
+                        <div class="text-2xl font-bold text-slate-800">${AppState.logs.filter(l=>l.activity.includes('Progres')).length} <span class="text-sm font-normal text-slate-400">kiriman</span></div>
+                    </div>
+                    <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm flex flex-col justify-center">
+                        <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-3"><i class="fa-solid fa-bolt"></i></div>
+                        <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">7 Hari</div>
+                        <div class="text-2xl font-bold text-slate-800">${AppState.logs.filter(l=>l.activity.includes('Progres')).length} <span class="text-sm font-normal text-slate-400">laporan</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-chart-pie"></i></div>
+                        <h3 class="font-bold text-slate-800">Distribusi Status Tugas</h3>
+                    </div>
+                    <span class="text-xs text-slate-400">${totalTasks} total tugas utama</span>
+                </div>
+                <div class="h-4 bg-slate-100 rounded-full overflow-hidden flex mb-4">
+                    ${['To Do','Proses','Review','Selesai','Arsip'].map(s => {
+                        const count = AppState.tasks.filter(t => t.status === s).length;
+                        const pct = totalTasks > 0 ? (count/totalTasks)*100 : 0;
+                        const color = s==='To Do'?'bg-slate-400':s==='Proses'?'bg-indigo-500':s==='Review'?'bg-amber-400':s==='Selesai'?'bg-emerald-500':'bg-slate-300';
+                        return `<div class="h-full ${color}" style="width:${pct}%"></div>`;
+                    }).join('')}
+                </div>
+                <div class="flex flex-wrap gap-6">
+                    ${['To Do','Proses','Review','Selesai','Arsip'].map(s => {
+                        const count = AppState.tasks.filter(t => t.status === s).length;
+                        const pct = totalTasks > 0 ? Math.round((count/totalTasks)*100) : 0;
+                        const color = s==='To Do'?'bg-slate-400':s==='Proses'?'bg-indigo-500':s==='Review'?'bg-amber-400':s==='Selesai'?'bg-emerald-500':'bg-slate-300';
+                        return `<div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full ${color}"></div><span class="text-sm text-slate-600">${s==='To Do'?'Antrean':s} <span class="font-bold text-slate-800">${count}</span> <span class="text-slate-400">${pct}%</span></span></div>`;
+                    }).join('')}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-trophy"></i></div>
+                            <h3 class="font-bold text-slate-800">Personel Teraktif</h3>
+                        </div>
+                        <span class="text-xs text-indigo-600 font-semibold bg-indigo-50 px-2 py-1 rounded-md">3 top</span>
+                    </div>
+                    <div class="space-y-4">
+                        ${AppState.users.slice(0,3).map((m,i) => `
+                            <div class="flex items-center gap-4">
+                                <div class="w-8 h-8 rounded-full ${i===0?'bg-amber-100 text-amber-700':i===1?'bg-slate-100 text-slate-500':'bg-amber-700 text-white'} flex items-center justify-center text-xs font-bold">${i+1}</div>
+                                <img src="${m.avatar}" class="w-10 h-10 rounded-full">
+                                <div class="flex-1"><div class="text-sm font-semibold text-slate-800">${m.username}</div><div class="text-xs text-slate-400">${[83,24,3][i]} laporan</div></div>
+                                <div class="w-32 h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${i===0?'bg-amber-400':i===1?'bg-slate-300':'bg-amber-600'}" style="width:${[85,30,5][i]}%"></div></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-check-double"></i></div>
+                            <h3 class="font-bold text-slate-800">Penyelesaian Terbaru</h3>
+                        </div>
+                        <span class="text-xs text-indigo-600 font-semibold bg-indigo-50 px-2 py-1 rounded-md">${AppState.logs.filter(l=>l.activity.includes('divisi')).length}</span>
+                    </div>
+                    <div class="space-y-3 max-h-64 overflow-y-auto custom-scroll pr-1">
+                        ${AppState.logs.filter(l=>l.activity.includes('divisi') || l.activity.includes('Status')).slice(0,5).map(item => `
+                            <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50 transition border border-transparent hover:border-slate-100">
+                                <div class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-check text-xs"></i></div>
+                                <div class="flex-1">
+                                    <div class="text-sm text-slate-700">${item.activity}</div>
+                                    <div class="text-xs text-slate-400 mt-1"><span class="text-indigo-600 font-medium">@${item.user}</span> · ${item.date}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+
+// ==================== RENDER: KURVA S ====================
+function renderKurva(container) {
+    const totalPlan = 94.7;
+    const actual = 3.6;
+    const deviasi = -91.1;
+
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-7xl mx-auto space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-xl p-6 border border-slate-100 shadow-sm card-hover">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-2">Rencana (Plan)</div>
+                    <div class="text-4xl font-bold text-indigo-600">${totalPlan}%</div>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-slate-100 shadow-sm card-hover">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-2">Aktual</div>
+                    <div class="text-4xl font-bold text-slate-800">${actual}%</div>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-slate-100 shadow-sm card-hover">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-2">Deviasi</div>
+                    <div class="text-4xl font-bold text-rose-500">${deviasi}%</div>
+                    <div class="flex items-center gap-1 mt-2"><i class="fa-solid fa-triangle-exclamation text-amber-500 text-xs"></i><span class="text-xs text-amber-600">Delay</span></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></div>
+                            <h3 class="font-bold text-slate-800">Grafik Kurva S</h3>
+                        </div>
+                        <span class="text-xs text-slate-400">${new Date().toLocaleDateString('id-ID')}</span>
+                    </div>
+                    <div class="h-80"><canvas id="sCurveChart"></canvas></div>
+                </div>
+                <div class="bg-gradient-to-br from-rose-50 to-orange-50 rounded-xl border border-rose-100 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <div class="text-xs text-rose-400 uppercase tracking-wider font-semibold">Deviasi Proyek</div>
+                            <div class="flex items-center gap-2 mt-1"><i class="fa-solid fa-triangle-exclamation text-amber-500"></i><span class="text-sm text-rose-700 font-medium">Delay — progres di bawah rencana</span></div>
+                        </div>
+                        <div class="text-3xl font-bold text-rose-600">${deviasi}%</div>
+                    </div>
+                    <div class="space-y-2 mt-4">
+                        <div class="flex justify-between text-sm"><span class="text-rose-600">Aktual ${actual}%</span><span class="text-slate-400">Plan ${totalPlan}%</span></div>
+                        <div class="h-2 bg-white rounded-full overflow-hidden"><div class="h-full bg-rose-500" style="width:${actual}%"></div></div>
+                    </div>
+                    <button class="w-full mt-6 py-2.5 bg-white border border-indigo-200 text-indigo-700 rounded-xl text-sm font-semibold hover:bg-indigo-50 transition"><i class="fa-solid fa-percent mr-2"></i>Atur Bobot Kurva S</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-bars-progress"></i></div>
+                            <h3 class="font-bold text-slate-800">Diagram Gantt</h3>
+                        </div>
+                        <span class="text-xs text-indigo-600 font-semibold bg-indigo-50 px-2 py-1 rounded-md">${AppState.tasks.length} tugas</span>
+                    </div>
+                    <div class="space-y-4">
+                        ${AppState.tasks.slice(0,5).map(t => {
+                            const start = new Date(t.createdAt);
+                            const end = new Date(t.deadline);
+                            const totalDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+                            const elapsed = Math.ceil((new Date() - start) / (1000 * 60 * 60 * 24));
+                            const position = Math.min(100, Math.max(0, (elapsed / 30) * 100));
+                            return `
+                                <div class="flex items-center gap-4">
+                                    <div class="w-48 text-sm font-medium text-slate-700 truncate">${t.title}</div>
+                                    <div class="flex-1 gantt-bar bg-slate-100">
+                                        <div class="gantt-progress ${t.progress > 0 ? 'bg-indigo-500' : 'bg-slate-300'}" style="width:${t.progress}%"></div>
+                                    </div>
+                                    <span class="text-sm font-bold ${t.progress > 0 ? 'text-indigo-600' : 'text-slate-400'} w-10 text-right">${t.progress}%</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-list-check text-indigo-500 mr-2"></i>Rincian Tugas</h3>
+                        <span class="text-xs text-indigo-600 font-bold bg-indigo-50 px-2 py-0.5 rounded">${AppState.tasks.length}</span>
+                    </div>
+                    <div class="space-y-3 max-h-80 overflow-y-auto custom-scroll pr-1">
+                        ${AppState.tasks.map(t => `
+                            <div class="p-3 rounded-xl border border-slate-100 hover:border-indigo-200 hover:shadow-sm transition cursor-pointer" onclick="navigate('tugas')">
+                                <div class="flex items-start gap-2 mb-2">
+                                    <i class="fa-regular fa-clock text-slate-400 mt-0.5"></i>
+                                    <div class="text-sm font-semibold text-slate-800">${t.title}</div>
+                                </div>
+                                <div class="text-[10px] text-slate-400 mb-2">≈ 14.3% (auto) &nbsp;|&nbsp; <i class="fa-regular fa-calendar mr-1"></i>${formatDate(t.deadline)}</div>
+                                <div class="flex items-center gap-2">
+                                    <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full ${t.progress > 0 ? 'bg-indigo-500' : 'bg-slate-300'}" style="width:${t.progress}%"></div>
+                                    </div>
+                                    <span class="text-xs font-bold ${t.progress > 0 ? 'text-indigo-600' : 'text-rose-500'}">${t.progress}%</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    setTimeout(() => {
+        const ctx = document.getElementById('sCurveChart');
+        if (!ctx) return;
+        if (AppState.chartInstance) AppState.chartInstance.destroy();
+        const labels = ['04 May','06 May','09 May','12 May','14 May','17 May','20 May','22 May','25 May','28 May','31 May'];
+        const planData = [0,2,5,15,35,55,75,88,95,98,100];
+        const actualData = [0,0,0,0,0,0,0,0,3.6,3.6,3.6];
+        AppState.chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Rencana (%)', data: planData, borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)', borderWidth: 2, borderDash: [5,5], tension: 0.4, fill: true, pointBackgroundColor: '#6366f1', pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 4 },
+                    { label: 'Aktual (%)', data: actualData, borderColor: '#ef4444', backgroundColor: 'transparent', borderWidth: 2, tension: 0.4, pointBackgroundColor: '#ef4444', pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 4 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, font: { family: 'Poppins', size: 11 } } } },
+                scales: { y: { beginAtZero: true, max: 100, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Poppins', size: 10 } } }, x: { grid: { display: false }, ticks: { font: { family: 'Poppins', size: 10 } } } }
+            }
+        });
+    }, 100);
+}
+
+// ==================== RENDER: CHAT ====================
+function renderChat(container) {
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-7xl mx-auto h-[calc(100vh-140px)] flex gap-6">
+            <div class="w-80 bg-white rounded-xl border border-slate-100 shadow-sm flex flex-col overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-comments"></i></div>
+                        <h3 class="font-bold text-slate-800">Chat Tim</h3>
+                    </div>
+                </div>
+                <div class="p-3 border-b border-slate-100">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" placeholder="Cari grup..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto custom-scroll p-2">
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-indigo-50 border border-indigo-100 cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center font-bold text-lg shadow-md">TI</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-slate-800 text-sm">Tim · ${AppState.team ? AppState.team.id : 'Belum ada tim'}</span>
+                                <span class="status-badge bg-indigo-100 text-indigo-700 text-[10px]">TIM</span>
+                            </div>
+                            <div class="text-xs text-slate-500 truncate">${AppState.chatMessages.length} pesan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 bg-white rounded-xl border border-slate-100 shadow-sm flex flex-col overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-white/80 backdrop-blur-sm z-10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center font-bold shadow-md">TI</div>
+                        <div>
+                            <div class="font-bold text-slate-800 text-sm">Tim · ${AppState.team ? AppState.team.id : 'Belum ada tim'} <span class="status-badge bg-indigo-100 text-indigo-700 text-[10px] ml-2">TIM</span></div>
+                            <div class="text-xs text-slate-400">${AppState.users.length} anggota · Ruang diskusi utama tim</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto custom-scroll p-6 bg-[#f8f9fa]" id="chat-messages-area">
+                    <div class="text-center mb-6"><span class="bg-white px-3 py-1 rounded-full text-xs text-slate-400 border border-slate-200 shadow-sm">TIM · ${AppState.team ? AppState.team.id : 'Baru'}</span></div>
+                    <div class="text-center mb-6"><p class="text-xs text-slate-400">Ketik @ untuk sebut anggota · 📌 untuk lampir tugas</p></div>
+                    ${AppState.chatMessages.map(msg => `
+                        <div class="flex items-end gap-3 mb-4 ${msg.sender === AppState.currentUser?.username ? 'flex-row-reverse' : ''}">
+                            <img src="${msg.avatar}" class="w-8 h-8 rounded-full shrink-0">
+                            <div class="max-w-[70%]">
+                                <div class="text-[10px] text-slate-400 mb-1 ${msg.sender === AppState.currentUser?.username ? 'text-right mr-1' : 'ml-1'}">${msg.sender}</div>
+                                <div class="chat-bubble ${msg.sender === AppState.currentUser?.username ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-white text-slate-800 rounded-tl-none border border-slate-100'} shadow-sm">
+                                    ${msg.task ? `<div class="mb-2 bg-white/10 backdrop-blur-sm rounded-lg p-2 border border-white/20"><div class="flex items-center gap-1 text-[10px] opacity-70 mb-1"><i class="fa-solid fa-thumbtack"></i> TAUTAN TUGAS</div><div class="text-sm font-semibold">${msg.task.title}</div><span class="inline-block mt-1 text-[10px] bg-indigo-500/30 px-1.5 py-0.5 rounded font-bold">${msg.task.status}</span></div>` : ''}
+                                    <div class="text-sm">${msg.text}</div>
+                                </div>
+                                <div class="text-[10px] text-slate-400 mt-1 ${msg.sender === AppState.currentUser?.username ? 'text-right mr-1' : 'ml-1'}">${msg.time}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="p-4 bg-white border-t border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <button class="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 transition"><i class="fa-regular fa-face-smile"></i></button>
+                        <button class="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 transition"><i class="fa-solid fa-paperclip"></i></button>
+                        <div class="flex-1 relative">
+                            <input type="text" id="chat-input" onkeydown="handleChatKey(event)" placeholder="Ketik pesan... (Enter kirim)" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition">
+                        </div>
+                        <button onclick="sendChat()" class="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center hover:bg-indigo-700 transition shadow-lg shadow-indigo-200"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-72 bg-white rounded-xl border border-slate-100 shadow-sm flex flex-col overflow-hidden">
+                <div class="p-5 border-b border-slate-100"><h4 class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Info Grup</h4></div>
+                <div class="p-5 text-center border-b border-slate-100">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center font-bold text-2xl mx-auto mb-3 shadow-lg">TI</div>
+                    <h4 class="font-bold text-slate-800">Tim · ${AppState.team ? AppState.team.id : 'Baru'}</h4>
+                    <p class="text-xs text-slate-400 mt-1">${AppState.users.length} anggota · Grup Utama</p>
+                </div>
+                <div class="p-5 border-b border-slate-100">
+                    <h4 class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-3"><i class="fa-solid fa-pen mr-1"></i>Deskripsi</h4>
+                    <div class="bg-slate-50 rounded-lg p-3 text-sm text-slate-600 border border-slate-100">${AppState.team ? AppState.team.description : 'Ruang diskusi utama tim'}</div>
+                </div>
+                <div class="p-5 flex-1 overflow-y-auto custom-scroll">
+                    <h4 class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-3"><i class="fa-solid fa-users mr-1"></i>Anggota (${AppState.users.length})</h4>
+                    <div class="space-y-3">
+                        ${AppState.users.map(m => `
+                            <div class="flex items-center gap-3">
+                                <img src="${m.avatar}" class="w-8 h-8 rounded-full">
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-medium text-slate-700 truncate">${m.name}</div>
+                                    <div class="text-[10px] text-slate-400">${m.username}</div>
+                                </div>
+                                ${m.admin ? '<i class="fa-solid fa-star text-amber-400 text-xs"></i>' : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    setTimeout(() => {
+        const area = document.getElementById('chat-messages-area');
+        if (area) area.scrollTop = area.scrollHeight;
+    }, 100);
+}
+
+function handleChatKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChat();
+    }
+}
+
+function sendChat() {
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const now = new Date();
+    const time = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    AppState.chatMessages.push({
+        id: Date.now(),
+        sender: AppState.currentUser.username,
+        avatar: AppState.currentUser.avatar,
+        text, time, type: 'text'
+    });
+    input.value = '';
+    renderChat(document.getElementById('content-area'));
+    addLog('Chat', 'Mengirim pesan di chat tim', AppState.currentUser.username, 'Berhasil');
+}
+
+// ==================== RENDER: PENGATURAN ====================
+function renderPengaturan(container) {
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-5xl mx-auto space-y-6">
+            <div class="gradient-hero rounded-2xl p-6 text-white shadow-xl flex items-center justify-between relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl"></div>
+                <div class="relative z-10 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center"><i class="fa-solid fa-gear text-2xl"></i></div>
+                    <div>
+                        <div class="text-xs text-indigo-200 uppercase tracking-wider font-semibold">Pengaturan Standarisasi Tim</div>
+                        <h2 class="text-2xl font-bold">${AppState.team ? AppState.team.id : 'Belum ada tim'}</h2>
+                    </div>
+                </div>
+                <div class="relative z-10 flex gap-6 text-center">
+                    <div><div class="text-3xl font-bold">${AppState.divisions.length}</div><div class="text-xs text-indigo-200">Divisi</div></div>
+                    <div class="w-px bg-white/20"></div>
+                    <div><div class="text-3xl font-bold">${AppState.positions.length}</div><div class="text-xs text-indigo-200">Jabatan</div></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-building"></i></div>
+                            <div><h3 class="font-bold text-slate-800">Divisi</h3><span class="text-xs text-slate-400">${AppState.divisions.length} divisi terdaftar</span></div>
+                        </div>
+                        <button onclick="openModal('modal-tambah-divisi')" class="px-4 py-2 bg-white border border-indigo-200 text-indigo-700 rounded-xl text-sm font-semibold hover:bg-indigo-50 transition flex items-center gap-2"><i class="fa-solid fa-plus"></i> Tambah</button>
+                    </div>
+                    <div class="space-y-2" id="divisi-list">
+                        ${AppState.divisions.map(d => `
+                            <div class="flex items-center justify-between p-4 rounded-xl border border-slate-100 hover:border-indigo-200 hover:shadow-sm transition group">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-sm flex items-center justify-center border border-indigo-100">${d.code}</div>
+                                    <span class="font-semibold text-slate-700">${d.name}</span>
+                                </div>
+                                <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition">
+                                    <button onclick="editDivisi('${d.code}')" class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center hover:bg-amber-100 transition"><i class="fa-solid fa-pen text-xs"></i></button>
+                                    <button onclick="hapusDivisi('${d.code}')" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center hover:bg-rose-100 transition"><i class="fa-solid fa-trash text-xs"></i></button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-id-badge"></i></div>
+                            <div><h3 class="font-bold text-slate-800">Jabatan</h3><span class="text-xs text-slate-400">${AppState.positions.length} jabatan terdaftar</span></div>
+                        </div>
+                        <button onclick="openModalTambahJabatan()" class="px-4 py-2 bg-white border border-emerald-200 text-emerald-700 rounded-xl text-sm font-semibold hover:bg-emerald-50 transition flex items-center gap-2"><i class="fa-solid fa-plus"></i> Tambah</button>
+                    </div>
+                    <div class="space-y-2" id="jabatan-list">
+                        ${AppState.positions.map(p => `
+                            <div class="flex items-center justify-between p-4 rounded-xl border border-slate-100 hover:border-emerald-200 hover:shadow-sm transition group">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-sm flex items-center justify-center border border-emerald-100">${p.code}</div>
+                                    <div>
+                                        <div class="font-semibold text-slate-700">${p.name}</div>
+                                        <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded border border-slate-200"><i class="fa-solid fa-link mr-1"></i>${p.division}</span>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition">
+                                    <button onclick="editJabatan('${p.code}')" class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center hover:bg-amber-100 transition"><i class="fa-solid fa-pen text-xs"></i></button>
+                                    <button onclick="hapusJabatan('${p.code}')" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center hover:bg-rose-100 transition"><i class="fa-solid fa-trash text-xs"></i></button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// ==================== RENDER: PROFIL ====================
+function renderProfil(container) {
+    const u = AppState.currentUser;
+    if (!u) return;
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-3xl mx-auto space-y-6">
+            <div class="gradient-hero rounded-2xl p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl"></div>
+                <div class="relative z-10 flex items-center gap-6">
+                    <img src="${u.avatar}" class="w-24 h-24 rounded-2xl border-4 border-white/30 shadow-xl">
+                    <div>
+                        <h2 class="text-3xl font-bold">${u.name}</h2>
+                        <p class="text-indigo-100">${u.username} · ${u.email}</p>
+                        <div class="flex gap-3 mt-3">
+                            <span class="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-lg text-xs font-semibold border border-white/30">${u.role}</span>
+                            <span class="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-lg text-xs font-semibold border border-white/30">${u.division}</span>
+                            ${u.admin ? '<span class="px-3 py-1 bg-emerald-500/30 backdrop-blur-sm rounded-lg text-xs font-semibold border border-emerald-400/30"><i class="fa-solid fa-shield-halved mr-1"></i>Admin</span>' : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm text-center card-hover">
+                    <div class="text-3xl font-bold text-indigo-600">${AppState.tasks.filter(t => t.status === 'Proses').length}</div>
+                    <div class="text-xs text-slate-400 mt-1">Tugas Dikerjakan</div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm text-center card-hover">
+                    <div class="text-3xl font-bold text-emerald-600">${AppState.logs.filter(l => l.user === u.username).length}</div>
+                    <div class="text-xs text-slate-400 mt-1">Log Aktivitas</div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm text-center card-hover">
+                    <div class="text-3xl font-bold text-amber-600">${AppState.chatMessages.filter(m => m.sender === u.username).length}</div>
+                    <div class="text-xs text-slate-400 mt-1">Pesan Chat</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="font-bold text-slate-800">Informasi Akun</h3>
+                    <button onclick="openEditProfil()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition"><i class="fa-solid fa-pen mr-2"></i>Edit Profil</button>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex justify-between py-3 border-b border-slate-50">
+                        <span class="text-sm text-slate-500">Nama Lengkap</span>
+                        <span class="text-sm font-semibold text-slate-800">${u.name}</span>
+                    </div>
+                    <div class="flex justify-between py-3 border-b border-slate-50">
+                        <span class="text-sm text-slate-500">Username</span>
+                        <span class="text-sm font-semibold text-slate-800">${u.username}</span>
+                    </div>
+                    <div class="flex justify-between py-3 border-b border-slate-50">
+                        <span class="text-sm text-slate-500">Email</span>
+                        <span class="text-sm font-semibold text-slate-800">${u.email}</span>
+                    </div>
+                    <div class="flex justify-between py-3 border-b border-slate-50">
+                        <span class="text-sm text-slate-500">Jabatan</span>
+                        <span class="text-sm font-semibold text-slate-800">${u.role}</span>
+                    </div>
+                    <div class="flex justify-between py-3 border-b border-slate-50">
+                        <span class="text-sm text-slate-500">Divisi</span>
+                        <span class="text-sm font-semibold text-slate-800">${u.division}</span>
+                    </div>
+                    <div class="flex justify-between py-3">
+                        <span class="text-sm text-slate-500">Bio</span>
+                        <span class="text-sm font-semibold text-slate-800">${u.bio || 'Belum diisi'}</span>
+                    </div>
+                </div>
+            </div>
+
+            ${!AppState.team ? `
+            <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                <h3 class="font-bold text-slate-800 mb-4">Manajemen Tim</h3>
+                <div class="flex gap-4">
+                    <button onclick="openModal('modal-buat-tim')" class="px-5 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">
+                        <i class="fa-solid fa-plus mr-2"></i>Buat Tim Baru
+                    </button>
+                    <button onclick="openModal('modal-gabung-tim')" class="px-5 py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition shadow-lg shadow-emerald-200">
+                        <i class="fa-solid fa-user-plus mr-2"></i>Gabung ke Tim
+                    </button>
+                </div>
+            </div>
+            ` : `
+            <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                <h3 class="font-bold text-slate-800 mb-4">Tim Anda</h3>
+                <div class="flex items-center gap-4 p-4 bg-indigo-50 rounded-xl border border-indigo-100">
+                    <div class="w-14 h-14 rounded-xl gradient-hero flex items-center justify-center text-white font-bold text-xl">${AppState.team.id.substring(0,2)}</div>
+                    <div class="flex-1">
+                        <div class="font-bold text-slate-800">${AppState.team.name}</div>
+                        <div class="text-xs text-slate-500">${AppState.team.id} · ${AppState.users.length} anggota</div>
+                    </div>
+                    <button onclick="copyToClipboard('${AppState.team.id}')" class="px-3 py-2 bg-white border border-indigo-200 text-indigo-700 rounded-lg text-xs font-semibold hover:bg-indigo-50 transition">
+                        <i class="fa-regular fa-copy mr-1"></i>Salin ID
+                    </button>
+                </div>
+            </div>
+            `}
+        </div>
+    `;
+}
+
+
+// ==================== RENDER: TUGAS ====================
+function renderTugas(container) {
+    const filter = window.tugasFilter || 'Semua';
+    let filtered = AppState.tasks;
+    if (filter !== 'Semua') filtered = filtered.filter(t => t.status === filter);
+
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-7xl mx-auto space-y-6">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-bold text-slate-800">Daftar Tugas</h2>
+                <button onclick="openModal('modal-tambah-tugas')" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-semibold text-sm hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">
+                    <i class="fa-solid fa-plus mr-2"></i>Tugas Baru
+                </button>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex flex-wrap gap-3">
+                    <button onclick="setTugasFilter('Semua')" class="px-4 py-2 ${filter==='Semua'?'bg-indigo-600 text-white':'bg-white text-slate-600 border border-slate-200'} rounded-lg text-sm font-medium transition">Semua</button>
+                    <button onclick="setTugasFilter('To Do')" class="px-4 py-2 ${filter==='To Do'?'bg-indigo-600 text-white':'bg-white text-slate-600 border border-slate-200'} rounded-lg text-sm font-medium transition">To Do</button>
+                    <button onclick="setTugasFilter('Proses')" class="px-4 py-2 ${filter==='Proses'?'bg-indigo-600 text-white':'bg-white text-slate-600 border border-slate-200'} rounded-lg text-sm font-medium transition">On Going</button>
+                    <button onclick="setTugasFilter('Review')" class="px-4 py-2 ${filter==='Review'?'bg-indigo-600 text-white':'bg-white text-slate-600 border border-slate-200'} rounded-lg text-sm font-medium transition">Review</button>
+                    <button onclick="setTugasFilter('Selesai')" class="px-4 py-2 ${filter==='Selesai'?'bg-indigo-600 text-white':'bg-white text-slate-600 border border-slate-200'} rounded-lg text-sm font-medium transition">Selesai</button>
+                    <button onclick="setTugasFilter('Terlambat')" class="px-4 py-2 ${filter==='Terlambat'?'bg-rose-600 text-white':'bg-white text-rose-600 border border-rose-200'} rounded-lg text-sm font-medium transition">Terlambat</button>
+                </div>
+                <div class="divide-y divide-slate-50">
+                    ${filtered.map(t => `
+                        <div class="p-5 hover:bg-slate-50/50 transition flex items-center gap-4 group">
+                            <div class="w-2 h-2 rounded-full ${t.status==='Proses'?'bg-indigo-500':t.status==='Terlambat'?'bg-rose-500':t.status==='Selesai'?'bg-emerald-500':'bg-slate-300'} shrink-0"></div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h4 class="font-semibold text-slate-800">${t.title}</h4>
+                                    <span class="status-badge ${t.status==='Proses'?'bg-indigo-100 text-indigo-700':t.status==='Terlambat'?'bg-rose-100 text-rose-700':t.status==='Selesai'?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600'}">${t.status}</span>
+                                </div>
+                                <div class="flex items-center gap-4 text-xs text-slate-400">
+                                    <span><i class="fa-solid fa-list-check mr-1"></i>${t.subtasks} sub-tugas</span>
+                                    <span><i class="fa-regular fa-calendar mr-1"></i>${formatDate(t.deadline)}</span>
+                                    <span><i class="fa-solid fa-building mr-1"></i>${t.division}</span>
+                                </div>
+                            </div>
+                            <div class="w-32">
+                                <div class="flex justify-between text-xs mb-1"><span class="text-slate-500">Progres</span><span class="font-bold ${t.progress>0?'text-indigo-600':'text-slate-400'}">${t.progress}%</span></div>
+                                <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${t.progress>0?'bg-indigo-500':'bg-slate-200'}" style="width:${t.progress}%"></div></div>
+                            </div>
+                            <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                                <button onclick="updateTaskProgress(${t.id})" class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center hover:bg-indigo-100 transition" title="Update Progress"><i class="fa-solid fa-arrow-up text-xs"></i></button>
+                                <button onclick="deleteTask(${t.id})" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center hover:bg-rose-100 transition" title="Hapus"><i class="fa-solid fa-trash text-xs"></i></button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function setTugasFilter(f) {
+    window.tugasFilter = f;
+    renderTugas(document.getElementById('content-area'));
+}
+
+function updateTaskProgress(id) {
+    const t = AppState.tasks.find(x => x.id === id);
+    if (!t) return;
+    const [done, total] = t.subtasks.split('/').map(Number);
+    if (done < total) {
+        const newDone = Math.min(done + 1, total);
+        t.subtasks = newDone + '/' + total;
+        t.progress = Math.round((newDone / total) * 100);
+        if (newDone === total) t.status = 'Selesai';
+        else if (t.status === 'To Do') t.status = 'Proses';
+        addLog('Update Progres', 'Laporan dikirim: ' + t.title, AppState.currentUser.username, 'Berhasil');
+        showToast('Progres "' + t.title + '" diperbarui ke ' + t.progress + '%');
+        renderTugas(document.getElementById('content-area'));
+    }
+}
+
+function deleteTask(id) {
+    if (!confirm('Yakin ingin menghapus tugas ini?')) return;
+    AppState.tasks = AppState.tasks.filter(t => t.id !== id);
+    addLog('Hapus Tugas', 'Menghapus tugas dari daftar', AppState.currentUser.username, 'Berhasil');
+    showToast('Tugas berhasil dihapus');
+    renderTugas(document.getElementById('content-area'));
+}
+
+// ==================== RENDER: LAPORAN ====================
+function renderLaporan(container) {
+    const totalLaporan = AppState.logs.filter(l => l.activity.includes('Progres')).length;
+    container.innerHTML = `
+        <div class="animate-fade-in max-w-7xl mx-auto space-y-6">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-bold text-slate-800">Laporan</h2>
+                <div class="flex gap-2">
+                    <button onclick="exportCSV()" class="px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl text-sm font-semibold hover:bg-slate-50"><i class="fa-solid fa-file-csv mr-2 text-emerald-600"></i>Export CSV</button>
+                    <button onclick="openModal('modal-tambah-tugas')" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 shadow-lg shadow-indigo-200"><i class="fa-solid fa-plus mr-2"></i>Buat Laporan</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm card-hover">
+                    <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3"><i class="fa-solid fa-file-lines"></i></div>
+                    <div class="text-2xl font-bold text-slate-800">${totalLaporan}</div>
+                    <div class="text-xs text-slate-400">Total Laporan</div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm card-hover">
+                    <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3"><i class="fa-solid fa-check-circle"></i></div>
+                    <div class="text-2xl font-bold text-slate-800">${Math.floor(totalLaporan * 0.9)}</div>
+                    <div class="text-xs text-slate-400">Terverifikasi</div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-100 shadow-sm card-hover">
+                    <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-3"><i class="fa-solid fa-clock"></i></div>
+                    <div class="text-2xl font-bold text-slate-800">${Math.floor(totalLaporan * 0.1)}</div>
+                    <div class="text-xs text-slate-400">Menunggu Review</div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex items-center gap-3">
+                    <i class="fa-solid fa-file-lines text-indigo-500"></i>
+                    <h3 class="font-bold text-slate-800">Riwayat Laporan</h3>
+                </div>
+                <table class="w-full text-sm">
+                    <thead><tr class="border-b border-slate-100 text-xs text-slate-400 uppercase tracking-wider">
+                        <th class="text-left p-4">Aktivitas</th><th class="text-left p-4">Pengguna</th><th class="text-left p-4">Waktu</th><th class="text-left p-4">Aksi</th>
+                    </tr></thead>
+                    <tbody class="divide-y divide-slate-50">
+                        ${AppState.logs.filter(l => l.activity.includes('Progres')).map(l => `
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="p-4"><div class="font-semibold text-slate-800">${l.activity}</div><div class="text-xs text-slate-400">${l.desc}</div></td>
+                                <td class="p-4"><span class="text-sm text-slate-600">@${l.user}</span></td>
+                                <td class="p-4"><div class="text-sm">${l.time}</div><div class="text-xs text-slate-400">${l.date}</div></td>
+                                <td class="p-4"><button class="px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-semibold hover:bg-indigo-100"><i class="fa-solid fa-eye mr-1"></i>Lihat</button></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function exportCSV() {
+    let csv = 'Aktivitas,Deskripsi,Pengguna,Tipe,Waktu,Tanggal\n';
+    AppState.logs.forEach(l => {
+        csv += `"${l.activity}","${l.desc}","${l.user}","${l.type}","${l.time}","${l.date}"\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'log-aktivitas-' + new Date().toISOString().split('T')[0] + '.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('CSV berhasil diunduh!');
+}
+
+// ==================== FORM HANDLERS ====================
+function handleBuatTim(e) {
+    e.preventDefault();
+    const nama = document.getElementById('tim-nama').value;
+    const deskripsi = document.getElementById('tim-deskripsi').value;
+    const id = generateId('TM');
+    AppState.team = { id, name: nama, description: deskripsi, createdBy: AppState.currentUser.id, createdAt: new Date().toISOString() };
+    document.getElementById('generated-tim-id').textContent = id;
+    document.getElementById('tim-id-preview').classList.remove('hidden');
+    addLog('Buat Tim', 'Membuat tim baru: ' + nama, AppState.currentUser.username, 'Berhasil');
+    showToast('Tim "' + nama + '" berhasil dibuat! ID: ' + id);
+    updateSidebarUser();
+    setTimeout(() => {
+        closeModalDirect('modal-buat-tim');
+        navigate('tim');
+    }, 1500);
+}
+
+function handleGabungTim(e) {
+    e.preventDefault();
+    const id = document.getElementById('gabung-tim-id').value.toUpperCase();
+    showToast('Permintaan bergabung ke tim ' + id + ' telah dikirim ke admin!', 'warning');
+    closeModalDirect('modal-gabung-tim');
+}
+
+function handleEditProfil(e) {
+    e.preventDefault();
+    const u = AppState.currentUser;
+    u.name = document.getElementById('edit-nama').value;
+    u.username = document.getElementById('edit-username').value;
+    u.email = document.getElementById('edit-email').value;
+    u.bio = document.getElementById('edit-bio').value;
+    u.avatar = document.getElementById('edit-avatar-preview').src;
+    updateSidebarUser();
+    addLog('Update Profil', 'Memperbarui informasi profil', u.username, 'Berhasil');
+    showToast('Profil berhasil diperbarui!');
+    closeModalDirect('modal-edit-profil');
+    navigate('profil');
+}
+
+function randomizeAvatar() {
+    const u = AppState.currentUser;
+    const colors = ['4f46e5','059669','f59e0b','ec4899','8b5cf6','ef4444'];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const newAvatar = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(u.name) + '&background=' + color + '&color=fff';
+    document.getElementById('edit-avatar-preview').src = newAvatar;
+}
+
+function openEditProfil() {
+    const u = AppState.currentUser;
+    document.getElementById('edit-nama').value = u.name;
+    document.getElementById('edit-username').value = u.username;
+    document.getElementById('edit-email').value = u.email;
+    document.getElementById('edit-bio').value = u.bio || '';
+    document.getElementById('edit-avatar-preview').src = u.avatar;
+    openModal('modal-edit-profil');
+}
+
+function handleTambahTugas(e) {
+    e.preventDefault();
+    const judul = document.getElementById('tugas-judul').value;
+    const divisi = document.getElementById('tugas-divisi').value;
+    const status = document.getElementById('tugas-status').value;
+    const deadline = document.getElementById('tugas-deadline').value;
+    const subtasks = document.getElementById('tugas-subtasks').value;
+    const lat = parseFloat(document.getElementById('tugas-lat').value) || -6.85585;
+    const lng = parseFloat(document.getElementById('tugas-lng').value) || 108.09541;
+
+    const newTask = {
+        id: Date.now(),
+        title: judul,
+        status,
+        progress: 0,
+        subtasks: '0/' + subtasks,
+        deadline,
+        lat, lng,
+        division: divisi,
+        createdAt: new Date().toISOString()
+    };
+    AppState.tasks.push(newTask);
+    addLog('Buat Tugas', 'Menambahkan tugas baru: ' + judul, AppState.currentUser.username, 'Berhasil');
+    showToast('Tugas "' + judul + '" berhasil dibuat!');
+    closeModalDirect('modal-tambah-tugas');
+    document.getElementById('tugas-judul').value = '';
+    navigate('tugas');
+}
+
+function handleTambahDivisi(e) {
+    e.preventDefault();
+    const kode = document.getElementById('divisi-kode').value.toUpperCase();
+    const nama = document.getElementById('divisi-nama').value;
+    if (AppState.divisions.find(d => d.code === kode)) {
+        showToast('Kode divisi sudah ada!', 'error'); return;
+    }
+    AppState.divisions.push({ code: kode, name: nama });
+    addLog('Tambah Divisi', 'Menambahkan divisi: ' + nama, AppState.currentUser.username, 'Berhasil');
+    showToast('Divisi "' + nama + '" berhasil ditambahkan!');
+    closeModalDirect('modal-tambah-divisi');
+    document.getElementById('divisi-kode').value = '';
+    document.getElementById('divisi-nama').value = '';
+    renderPengaturan(document.getElementById('content-area'));
+}
+
+function hapusDivisi(code) {
+    if (!confirm('Yakin ingin menghapus divisi ini?')) return;
+    AppState.divisions = AppState.divisions.filter(d => d.code !== code);
+    addLog('Hapus Divisi', 'Menghapus divisi: ' + code, AppState.currentUser.username, 'Berhasil');
+    showToast('Divisi berhasil dihapus');
+    renderPengaturan(document.getElementById('content-area'));
+}
+
+function openModalTambahJabatan() {
+    const select = document.getElementById('jabatan-divisi');
+    select.innerHTML = AppState.divisions.map(d => `<option value="${d.name}">${d.name}</option>`).join('');
+    openModal('modal-tambah-jabatan');
+}
+
+function handleTambahJabatan(e) {
+    e.preventDefault();
+    const kode = document.getElementById('jabatan-kode').value.toUpperCase();
+    const nama = document.getElementById('jabatan-nama').value;
+    const divisi = document.getElementById('jabatan-divisi').value;
+    if (AppState.positions.find(p => p.code === kode)) {
+        showToast('Kode jabatan sudah ada!', 'error'); return;
+    }
+    AppState.positions.push({ code: kode, name: nama, division: divisi });
+    addLog('Tambah Jabatan', 'Menambahkan jabatan: ' + nama, AppState.currentUser.username, 'Berhasil');
+    showToast('Jabatan "' + nama + '" berhasil ditambahkan!');
+    closeModalDirect('modal-tambah-jabatan');
+    document.getElementById('jabatan-kode').value = '';
+    document.getElementById('jabatan-nama').value = '';
+    renderPengaturan(document.getElementById('content-area'));
+}
+
+function hapusJabatan(code) {
+    if (!confirm('Yakin ingin menghapus jabatan ini?')) return;
+    AppState.positions = AppState.positions.filter(p => p.code !== code);
+    addLog('Hapus Jabatan', 'Menghapus jabatan: ' + code, AppState.currentUser.username, 'Berhasil');
+    showToast('Jabatan berhasil dihapus');
+    renderPengaturan(document.getElementById('content-area'));
+}
+
+function openEditAnggota(id) {
+    const u = AppState.users.find(x => x.id === id);
+    if (!u) return;
+    document.getElementById('edit-anggota-id').value = id;
+    document.getElementById('edit-anggota-nama').textContent = u.name;
+    document.getElementById('edit-anggota-username').textContent = u.username;
+    document.getElementById('edit-anggota-avatar').src = u.avatar;
+    document.getElementById('edit-anggota-admin').checked = u.admin;
+
+    const jabatanSelect = document.getElementById('edit-anggota-jabatan');
+    jabatanSelect.innerHTML = AppState.positions.map(p => `<option value="${p.name}" ${p.name === u.role ? 'selected' : ''}>${p.name}</option>`).join('');
+
+    const divisiSelect = document.getElementById('edit-anggota-divisi');
+    divisiSelect.innerHTML = AppState.divisions.map(d => `<option value="${d.name}" ${d.name === u.division ? 'selected' : ''}>${d.name}</option>`).join('');
+
+    openModal('modal-edit-anggota');
+}
+
+function handleEditAnggota(e) {
+    e.preventDefault();
+    const id = parseInt(document.getElementById('edit-anggota-id').value);
+    const u = AppState.users.find(x => x.id === id);
+    if (!u) return;
+    const oldRole = u.role;
+    const oldDiv = u.division;
+    u.role = document.getElementById('edit-anggota-jabatan').value;
+    u.division = document.getElementById('edit-anggota-divisi').value;
+    u.admin = document.getElementById('edit-anggota-admin').checked;
+    addLog('Update Anggota', 'Memperbarui divisi/jabatan untuk ' + u.name, AppState.currentUser.username, 'Berhasil');
+    showToast('Data anggota berhasil diperbarui!');
+    closeModalDirect('modal-edit-anggota');
+    renderTim(document.getElementById('content-area'));
+}
+
+function handleLepasAnggota() {
+    const id = parseInt(document.getElementById('edit-anggota-id').value);
+    const u = AppState.users.find(x => x.id === id);
+    if (!u) return;
+    if (u.id === AppState.currentUser.id) {
+        showToast('Anda tidak bisa melepaskan diri sendiri!', 'error'); return;
+    }
+    if (!confirm('Yakin ingin melepaskan ' + u.name + ' dari tim?')) return;
+    AppState.users = AppState.users.filter(x => x.id !== id);
+    addLog('Lepas Anggota', 'Melepaskan ' + u.name + ' dari tim', AppState.currentUser.username, 'Berhasil');
+    showToast(u.name + ' telah dilepaskan dari tim');
+    closeModalDirect('modal-edit-anggota');
+    renderTim(document.getElementById('content-area'));
+}
+
+// ==================== NOTIFICATIONS ====================
+function showNotifications() {
+    const list = document.getElementById('notifikasi-list');
+    if (AppState.notifications.length === 0) {
+        list.innerHTML = '<div class="p-8 text-center text-slate-400"><i class="fa-regular fa-bell-slash text-3xl mb-2"></i><p class="text-sm">Belum ada notifikasi baru</p></div>';
+    } else {
+        list.innerHTML = AppState.notifications.map(n => `
+            <div class="p-4 border-b border-slate-50 hover:bg-slate-50 transition ${n.read ? 'opacity-60' : ''}">
+                <div class="text-sm text-slate-700">${n.text}</div>
+                <div class="text-xs text-slate-400 mt-1">${n.time}</div>
+            </div>
+        `).join('');
+    }
+    document.getElementById('notif-badge').classList.add('hidden');
+    openModal('modal-notifikasi');
+}
+
+// ==================== UTILITIES ====================
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => showToast('ID "' + text + '" disalin ke clipboard!'));
+}
+
+function copyTimId() {
+    const id = document.getElementById('generated-tim-id').textContent;
+    if (id !== '-') copyToClipboard(id);
+}
+
+// ==================== INIT ====================
+initData();
+updateTime();
+
+// Check if already logged in (simulate session)
+if (localStorage.getItem('kb_user')) {
+    try {
+        const saved = JSON.parse(localStorage.getItem('kb_user'));
+        const user = AppState.users.find(u => u.id === saved.id);
+        if (user) {
+            AppState.currentUser = user;
+            AppState.isLoggedIn = true;
+            enterApp();
+        }
+    } catch(e) {}
+}
+</script>
+</body>
+</html>
